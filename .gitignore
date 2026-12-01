@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+/.hallmark/
+/public/drivers/
+/public/cars/
+/public/models/f1_steering_wheel_w11.glb

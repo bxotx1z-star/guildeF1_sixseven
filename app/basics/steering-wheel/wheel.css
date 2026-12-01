@@ -1,0 +1,159 @@
+﻿/* Hallmark · v2.0.0 · theme: F1 Guide project system · shape: app screen · posture: restrained · signature: the supplied Mercedes W11 model at the center of an open stage */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V4 · weakest: mobile reach, the model stays large and its keylist is available below */
+
+:root {
+  --wheel-background: #0a0d14;
+  --wheel-grid: #1b2435;
+  --wheel-tooltip-surface: #161d2a;
+  --wheel-tooltip-border: #384457;
+  --wheel-focus: #79cfff;
+  --wheel-shadow: #05080da0;
+  --wheel-hit-size: clamp(1.5rem, 2.35vi, 2.35rem);
+}
+
+.wheel-page {
+  min-height: 100svh;
+  background-color: var(--wheel-background);
+  background-image: radial-gradient(var(--wheel-grid) 0.65px, var(--clear) 0.85px);
+  background-size: 1.625rem 1.625rem;
+  background-position: center top;
+}
+
+.wheel-toolbar, .wheel-actions, .wheel-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.wheel-toolbar { justify-content: flex-end; padding-block: var(--space-4); }
+
+.wheel-title {
+  font: 500 clamp(1.1rem, 1.75vi, 1.5rem)/1.3 var(--font-body);
+  text-wrap: balance;
+}
+
+.wheel-title span { font-family: var(--font-display); white-space: nowrap; }
+
+.wheel-view {
+  position: relative;
+  width: min(100% - 2 * var(--gutter), 80rem);
+  margin-inline: auto;
+  --tip-width: min(18rem, 100% - 2 * var(--space-3));
+  --tip-x: 50%;
+  --tip-y: 50%;
+}
+
+.wheel-stage {
+  position: relative;
+  height: clamp(18rem, 73svh, 42rem);
+}
+
+.wheel-stage[data-state='ready'] { cursor: grab; touch-action: pan-y; user-select: none; }
+.wheel-stage[data-dragging='true'] { cursor: grabbing; }
+.wheel-stage[data-state='unavailable'] { height: 9rem; }
+
+.wheel-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.wheel-stage:not([data-state='ready']) canvas { visibility: hidden; }
+
+.wheel-hotspots { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+
+.wheel-hotspot {
+  position: absolute;
+  inset: var(--hotspot-y, 50%) auto auto var(--hotspot-x, 50%);
+  width: var(--wheel-hit-size);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 50%;
+  background: var(--clear);
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: var(--clear);
+}
+
+.wheel-hotspot[aria-expanded='true'] { box-shadow: inset 0 0 0 1px var(--wheel-focus); }
+.wheel-hotspot:focus-visible { outline-color: var(--wheel-focus); outline-offset: 1px; }
+.wheel-hotspot:active { box-shadow: inset 0 0 0 2px var(--wheel-focus); }
+
+.wheel-tooltip {
+  position: absolute;
+  z-index: 1;
+  width: var(--tip-width);
+  inset-inline-start: clamp(var(--space-3), calc(var(--tip-x) - var(--tip-width) - var(--space-6)), calc(100% - var(--tip-width) - var(--space-3)));
+  inset-block-start: clamp(var(--space-3), calc(var(--tip-y) - var(--space-5)), calc(100% - 9rem));
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--wheel-tooltip-border);
+  border-radius: var(--radius);
+  background: var(--wheel-tooltip-surface);
+  box-shadow: 0 0.625rem 1.5rem var(--wheel-shadow);
+}
+
+.wheel-view[data-tip-side='right'] .wheel-tooltip {
+  inset-inline-start: clamp(var(--space-3), calc(var(--tip-x) + var(--space-6)), calc(100% - var(--tip-width) - var(--space-3)));
+}
+
+.wheel-tooltip strong { display: block; font-weight: 700; }
+.wheel-tooltip strong span { font-family: var(--font-display); }
+.wheel-tooltip p { margin-block-start: var(--space-1); color: var(--muted); }
+
+.wheel-stage-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  color: var(--muted);
+  text-align: center;
+}
+
+.wheel-actions { color: var(--muted); }
+.wheel-follow-hint { display: none; }
+.wheel-view-controls { display: flex; align-items: center; gap: var(--space-1); }
+
+.wheel-view-controls button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--clear);
+  color: var(--muted);
+  font: 500 0.95rem/1.3 var(--font-body);
+  cursor: pointer;
+}
+
+.wheel-view-controls button:hover { color: var(--ink); background: var(--wheel-tooltip-surface); }
+.wheel-view-controls button:active { color: var(--wheel-focus); }
+.wheel-view-controls button:focus-visible { outline-color: var(--wheel-focus); }
+.wheel-view-controls button:disabled { opacity: 0.55; cursor: default; }
+
+.wheel-directory { margin-block-start: var(--space-3); border-block-start: 1px solid var(--edge); }
+.wheel-directory summary { min-height: 44px; padding-block: var(--space-3); cursor: pointer; color: var(--muted); }
+.wheel-directory summary:hover { color: var(--ink); }
+.wheel-directory summary:focus-visible { outline-color: var(--wheel-focus); }
+.wheel-directory dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+.wheel-directory dt { font-weight: 700; }
+.wheel-directory dd { margin-inline-start: 0; color: var(--muted); max-width: 48ch; }
+
+.wheel-credit { padding-block: var(--space-4); color: var(--muted); font-size: 0.94rem; }
+.wheel-credit a:hover { color: var(--ink); }
+
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wheel-follow-hint { display: inline; }
+}
+
+@media (max-width: 57rem) {
+  .wheel-stage { height: clamp(16rem, 52svh, 31rem); }
+  .wheel-tooltip { position: static; width: 100%; margin-block-end: var(--space-3); }
+}
+
+@media (max-width: 36rem) {
+  .wheel-toolbar { padding-block: var(--space-2); }
+  .wheel-stage { height: clamp(16rem, 43svh, 24rem); }
+  .wheel-actions { font-size: 0.94rem; }
+  .wheel-directory dl { grid-template-columns: minmax(0, 1fr); }
+}
