@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { Arrow, SiteHeader } from '../site-header';
 
 export const metadata: Metadata = {
@@ -30,7 +32,8 @@ export default function BasicsPage() {
             <Link className="guide-action" href="/basics/steering-wheel">สำรวจพวงมาลัย 3D <Arrow /></Link>
           </div>
           <figure className="basics-car">
-            <Image src="/cars/redbullracing.webp" width={1040} height={231} sizes="(max-width: 720px) 88vw, 61vw" loading="eager" alt="รถแข่ง Oracle Red Bull Racing ฤดูกาล 2026 จากด้านข้าง" />
+            {existsSync(join(process.cwd(), 'public/cars/redbullracing.webp')) &&
+              <Image src="/cars/redbullracing.webp" width={1040} height={231} sizes="(max-width: 720px) 88vw, 61vw" loading="eager" alt="รถแข่ง Oracle Red Bull Racing ฤดูกาล 2026 จากด้านข้าง" />}
             <figcaption lang="en">Oracle Red Bull Racing <strong>RB22</strong></figcaption>
           </figure>
         </section>

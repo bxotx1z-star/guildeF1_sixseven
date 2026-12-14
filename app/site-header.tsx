@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-export const raceResult = 'https://www.formula1.com/en/results/2026/races/1301/qatar/race-result';
+export const QatarResult = 'https://www.formula1.com/en/results/2026/races/1301/qatar/race-result';
 
 export function Arrow({ direction = 'right' }: { direction?: 'right' | 'down' | 'up' | 'left' }) {
   return (
@@ -10,7 +10,7 @@ export function Arrow({ direction = 'right' }: { direction?: 'right' | 'down' | 
   );
 }
 
-export function SiteHeader({ page, skipTo, skipLabel }: { page: 'roster' | 'basics' | 'wheel'; skipTo: string; skipLabel: string }) {
+export function SiteHeader({ page, skipTo, skipLabel, resultsUrl = 'https://www.formula1.com/en/results' }: { page: 'roster' | 'basics' | 'wheel'; skipTo: string; skipLabel: string; resultsUrl?: string }) {
   const isRoster = page === 'roster';
   const basicsCurrent = page === 'basics' ? 'page' : page === 'wheel' ? 'location' : undefined;
 
@@ -27,7 +27,7 @@ export function SiteHeader({ page, skipTo, skipLabel }: { page: 'roster' | 'basi
             <Link href="/basics" aria-current={basicsCurrent}>เบสิค F1</Link>
             <a href={isRoster ? '#drivers' : '/#drivers'}>นักขับ</a>
             <a href={isRoster ? '#teams' : '/#teams'}>ทีม</a>
-            <a className="nav-race" href={raceResult}>ผลการแข่งขัน</a>
+            <a className="nav-race" href={resultsUrl}>ผลการแข่งขัน</a>
           </nav>
         </div>
       </header>

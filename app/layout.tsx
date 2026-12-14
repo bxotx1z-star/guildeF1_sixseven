@@ -7,8 +7,8 @@ import '@fontsource/chakra-petch/latin-700.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'นักขับและทีม F1 2026 | F1 Guide',
-  description: 'รู้จัก 22 นักขับและ 11 ทีม Formula 1 ช่วงท้ายฤดูกาล 2026 พร้อมภาพนักขับและรถแข่ง',
+  title: 'นักขับและทีม Formula 1 | F1 Guide',
+  description: 'รู้จักนักขับและทีม Formula 1 จากผลกรังด์ปรีซ์ของฤดูกาลที่เลือก',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
