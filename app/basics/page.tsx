@@ -1,3 +1,5 @@
+import SpotlightCard from '../react-bits/SpotlightCard';
+import ShinyText from '../react-bits/ShinyText';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -25,9 +27,9 @@ export default function BasicsPage() {
     <>
       <SiteHeader page="basics" skipTo="#basics" skipLabel="ข้ามไปยังเนื้อหาเบสิค F1" />
       <main className="shell basics-page" id="basics" tabIndex={-1}>
-        <section className="basics-hero" aria-labelledby="basics-title">
+        <SpotlightCard role="region" shape="beam" intensity={0.11} spotlightSize={360} className="basics-hero" aria-labelledby="basics-title">
           <div className="basics-hero-copy">
-            <h1 className="guide-title" id="basics-title">เบสิค F1</h1>
+            <h1 className="guide-title" id="basics-title"><ShinyText text="เบสิค F1" color="#cac9d1" delay={3} /></h1>
             <p>เริ่มดู Formula 1 ฤดูกาล 2026 ตั้งแต่หาอันดับออกสตาร์ท ไปจนถึงปุ่มที่นักขับใช้ระหว่างแข่ง</p>
             <Link className="guide-action" href="/basics/steering-wheel">สำรวจพวงมาลัย 3D <Arrow /></Link>
           </div>
@@ -36,7 +38,7 @@ export default function BasicsPage() {
               <Image src="/cars/redbullracing.webp" width={1040} height={231} sizes="(max-width: 720px) 88vw, 61vw" loading="eager" alt="รถแข่ง Oracle Red Bull Racing ฤดูกาล 2026 จากด้านข้าง" />}
             <figcaption lang="en">Oracle Red Bull Racing <strong>RB22</strong></figcaption>
           </figure>
-        </section>
+        </SpotlightCard>
 
         <nav className="basics-index" aria-label="หัวข้อเบสิค F1">
           <a href="#weekend">วันแข่ง</a>

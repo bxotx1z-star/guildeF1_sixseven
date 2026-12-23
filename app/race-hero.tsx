@@ -1,5 +1,7 @@
 'use client';
 
+import SpotlightCard from './react-bits/SpotlightCard';
+import ShinyText from './react-bits/ShinyText';
 import { AnimationContext } from './animations';
 import { useContext, useEffect, useRef, useState } from 'react';
 import createGlobe from 'cobe';
@@ -146,10 +148,10 @@ export function RaceHero({ calendar, latest, initialTime, snapshot }: {
   const seconds = next?.startsAt ? Math.ceil((Date.parse(next.startsAt) - now) / 1000) : 0;
   const units = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60];
   return <section className={styles.hero} aria-label="ข้อมูลสนาม">
-    <div className={`shell ${styles.inner}`}>
+    <SpotlightCard spotlightSize={390} intensity={0.12} className={`shell ${styles.inner}`}>
       <div>
         <strong>{next ? 'NEXT RACE' : snapshot ? 'สนามอ้างอิง' : latest ? 'สนามล่าสุดที่มีผล' : 'สนามในปฏิทิน'} · ROUND {race.round}</strong>
-        <h2>{race.name}</h2>
+        <h2><ShinyText text={race.name} color="#c7c6d1" speed={2.4} delay={3} glow={0.18} /></h2>
         {venue && <p>{[venue.name, venue.city, venue.country].filter(Boolean).join(' · ')}</p>}
         <time dateTime={race.startsAt ?? race.date}>{formatRaceDate(race)}{race.startsAt && ' เวลาไทย'}</time>
         {next && <div className={styles.timer} role="timer">{units.map((n, i) =>
@@ -157,6 +159,6 @@ export function RaceHero({ calendar, latest, initialTime, snapshot }: {
         {venue && <ShimmerLink className="section-link" href={`https://www.google.com/maps/search/?api=1&query=${venue.lat},${venue.lon}`}>ดูสนามบนแผนที่ ↗</ShimmerLink>}
       </div>
       {venue && <Globe lat={venue.lat} lon={venue.lon} />}
-    </div>
+    </SpotlightCard>
   </section>;
 }
