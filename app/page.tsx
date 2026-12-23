@@ -24,6 +24,7 @@ function HomeLoading() {
         {[0, 1, 2, 3].map(index => <article className="card driver-card" key={index}><h2 /><p /></article>)}
       </section>
       <section id="teams" tabIndex={-1} />
+      <section id="race-results" tabIndex={-1} />
     </main>
   </>;
 }
@@ -48,7 +49,6 @@ async function HomeContent({ searchParams }: HomeProps) {
   const teams = roster.teams;
   const qatarRace = race?.season === 2026 && race.circuitId === 'losail';
   const raceName = qatarRace ? qatar.name : race?.circuitId === 'yas_marina' ? 'อาบูดาบี กรังด์ปรีซ์' : race?.name;
-  const raceResult = qatarRace ? QatarResult : season ? 'https://www.formula1.com/en/results/' + season + '/races' : 'https://www.formula1.com/en/results';
   const message = selected === null ? 'ปีที่ระบุอยู่นอกช่วงที่รองรับ'
     : overview?.status === 'empty' ? 'ยังไม่มีผลการแข่งขันสำหรับฤดูกาลนี้'
     : snapshot ? 'กำลังแสดงรายชื่อจากผลกาตาร์ปี 2026 ที่เก็บไว้'
@@ -57,15 +57,15 @@ async function HomeContent({ searchParams }: HomeProps) {
 
   return (
     <>
-      <SiteHeader page="roster" skipTo="#drivers" skipLabel={skipLabel} resultsUrl={raceResult} />
+      <SiteHeader page="roster" skipTo="#drivers" skipLabel={skipLabel} />
 
-      {race && <a className="race-strip" href={raceResult}>
+      {race && <a className="race-strip" href="#race-results">
         <span className="shell race-strip-inner">
           <span className="race-label">{snapshot ? 'สนามอ้างอิง' : 'สนามล่าสุดที่มีผล'}</span>
           <span className="race-name">{raceName}</span>
           <time dateTime={race.startsAt ?? race.date}>{formatRaceDate(race)}</time>
-          <span className="race-link">{qatarRace ? 'ดูผลการแข่งขัน' : 'ดูผลทั้งฤดูกาล'}</span>
-          <Arrow />
+          <span className="race-link">ดูผลการแข่งขัน</span>
+          <Arrow direction="down" />
         </span>
       </a>}
 
@@ -136,6 +136,37 @@ async function HomeContent({ searchParams }: HomeProps) {
               </article>
             ))}
           </div>
+        </section>
+        <section className="team-section race-results" id="race-results" aria-labelledby="race-results-title" tabIndex={-1}>
+          <div className="section-heading">
+            <div>
+              <h2 id="race-results-title">ผลการแข่งขัน</h2>
+              {race && <p>{raceName} · รอบ {race.round} · {race.season}</p>}
+              {overview?.status === 'stale' && <p>ผลล่าสุดที่ตรวจสอบได้ · ดึงข้อมูลเมื่อ {formatUpdatedAt(overview.fetchedAt)}</p>}
+            </div>
+          </div>
+          {hasResult ? (
+            <div className="race-results-scroll" role="region" aria-labelledby="race-results-title" tabIndex={0}>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">อันดับ</th><th scope="col">นักขับ</th><th scope="col">ทีม</th><th scope="col">สถานะ</th><th scope="col">คะแนน</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {overview.results.map((result, index) => (
+                    <tr key={result.id + '-' + index}>
+                      <td>{result.positionText ?? '–'}</td>
+                      <th scope="row" lang="en">{result.givenName} {result.familyName}</th>
+                      <td lang="en">{result.team?.name ?? '–'}</td>
+                      <td lang="en">{result.status ?? '–'}</td>
+                      <td>{result.points ?? '–'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : <p role="status">{snapshot ? 'มีเฉพาะรายชื่อนักขับและทีมจากข้อมูลที่เก็บไว้ ตารางผลยังโหลดไม่ได้' : message}</p>}
         </section>
       </main>
 

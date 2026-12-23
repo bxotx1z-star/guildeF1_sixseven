@@ -9,11 +9,11 @@ const abuDhabi = { ...qatar, round: '23', raceName: 'Abu Dhabi Grand Prix', date
 const norris = {
   Driver: { driverId: 'norris', givenName: 'Lando', familyName: 'Norris', permanentNumber: '4' },
   Constructor: { constructorId: 'mclaren', name: 'McLaren' },
-  number: '1', positionText: 'R', status: 'Retired',
+  number: '1', positionText: 'R', status: 'Retired', points: '0',
 };
 const hamilton = {
   Driver: { driverId: 'hamilton', givenName: 'Lewis', familyName: 'Hamilton' },
-  Constructor: { constructorId: 'ferrari', name: 'Ferrari' }, number: '44',
+  Constructor: { constructorId: 'ferrari', name: 'Ferrari' }, number: '44', positionText: '2', points: '18.5',
 };
 
 function json(races, { total = races.length, offset = 0, limit = 100 } = {}) {
@@ -49,6 +49,9 @@ test('uses one calendar and one classification for concurrent default loads, wit
   assert.equal(teams.find(team => team.id === 'mclaren').drivers[0].number, 1);
   assert.equal(teams.find(team => team.id === 'mclaren').drivers[0].assetId, 'lannor01');
   assert.equal(overview.results[0].status, 'Retired');
+  assert.equal(overview.results[0].positionText, 'R');
+  assert.equal(overview.results[0].points, 0);
+  assert.equal(overview.results[1].points, 18.5);
   await service.load();
   assert.deepEqual(calls, ['current/races.json', '2026/last/results.json']);
 });

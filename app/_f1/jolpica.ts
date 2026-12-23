@@ -1,7 +1,7 @@
 const hour = 3600000;
 const day = 24 * hour;
 export type Race = { season: number; round: number; name: string; date: string; startsAt: string | null; circuitId: string };
-export type Result = { id: string; givenName: string; familyName: string; team: { id: string; name: string } | null; number: number | null; status: string | null };
+export type Result = { id: string; givenName: string; familyName: string; team: { id: string; name: string } | null; number: number | null; status: string | null; positionText: string | null; points: number | null };
 type Classification = { race: Race; results: Result[] };
 type Overview = (Classification & { status: 'fresh' | 'stale'; season: number; fetchedAt: number }) | { status: 'empty' | 'error'; season: number | undefined };
 
@@ -37,6 +37,8 @@ function resultOf(value: unknown): Result {
     team: team && { id: string(team.constructorId), name: string(team.name) },
     number: typeof row.number === 'string' && /^\d+$/.test(row.number) ? integer(row.number) : null,
     status: typeof row.status === 'string' ? row.status : null,
+    positionText: typeof row.positionText === 'string' && row.positionText.trim() ? row.positionText : null,
+    points: typeof row.points === 'string' && row.points.trim() && Number.isFinite(Number(row.points)) ? Number(row.points) : null,
   };
 }
 

@@ -315,6 +315,12 @@ body:has(.team-section :target, .team-section:target) .masthead nav a[href='#tea
   object-position: center bottom;
 }
 
+.race-results-scroll { overflow: auto; max-block-size: min(32rem, 72vh); border: 1px solid var(--edge); border-radius: var(--radius); }
+.race-results table { inline-size: 100%; border-spacing: 0; }
+.race-results :is(th, td) { padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--edge); text-align: start; white-space: nowrap; }
+.race-results thead { position: sticky; inset-block-start: 0; z-index: 2; background: var(--header); }
+.race-results tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--header); }
+
 .site-footer { margin-block-start: var(--space-24); border-block-start: 1px solid var(--edge); }
 
 .footer-inner {
@@ -335,7 +341,7 @@ body:has(.team-section :target, .team-section:target) .masthead nav a[href='#tea
 }
 
 @media (max-width: 41.25rem) {
-  .masthead nav .nav-race, .race-link { display: none; }
+  .masthead nav { flex-wrap: wrap; }
   .race-strip-inner { gap: var(--space-1) var(--space-2); font-size: 0.875rem; }
   .race-name { padding-inline-start: var(--space-2); }
   .race-strip .arrow { margin-inline-start: auto; }
