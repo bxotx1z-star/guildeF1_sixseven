@@ -34,8 +34,18 @@
 
 .dock a:is(:hover, :focus-visible) { color: white; }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .dock svg { transition: transform 200ms ease-out; }
-  .dock a:has(+ a:hover) svg, .dock a:hover + a svg { transform: translateY(-3px) scale(1.15); }
-  .dock a:is(:hover, :focus-visible) svg { transform: translateY(-7px) scale(1.5); }
+
+.dock a:focus-visible, .dock a:active { --lift: 1 !important; }
+.dock svg {
+  transform: translateY(calc(-16px * var(--lift, 0))) scale(calc(1 + var(--lift, 0) * .9));
+  filter: drop-shadow(0 2px 4px #0009);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dock svg { transition: transform 180ms cubic-bezier(.2,.9,.32,1.35); }
+  .dock a { transition: background-color 250ms, color 200ms; }
+  .dock a[aria-current] svg { animation: bounce 440ms ease-out; }
+  @keyframes bounce { 45% { translate: 0 -9px; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock svg { transform: none; }
 }

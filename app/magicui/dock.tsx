@@ -30,8 +30,22 @@ export function Dock({ roster }: { roster: boolean }) {
     };
   }, [roster]);
 
+  function magnify(nav: HTMLElement, x?: number) {
+    for (const link of nav.querySelectorAll('a')) {
+      const rect = link.getBoundingClientRect();
+      const distance = x == null ? Infinity : Math.abs(x - rect.left - rect.width / 2);
+      const weight = Math.max(0, 1 - distance / (rect.width * 1.85));
+      link.style.setProperty('--lift', String(weight));
+    }
+  }
+
   return (
-    <nav aria-label="เมนูหลัก" className={styles.dock}>
+    <nav aria-label="เมนูหลัก" className={styles.dock}
+      onPointerMove={e => magnify(e.currentTarget, e.clientX)}
+      onPointerDown={e => magnify(e.currentTarget, e.clientX)}
+      onPointerLeave={e => magnify(e.currentTarget)}
+      onPointerCancel={e => magnify(e.currentTarget)}
+      onPointerUp={e => { if (e.pointerType === 'touch') magnify(e.currentTarget); }}>
       {items.map(([id, label, path]) => (
         <a key={id} href={id === 'basics' ? '/basics' : (roster ? '#' : '/#') + id}
           aria-current={(roster ? active : 'basics') === id ? 'location' : undefined}
