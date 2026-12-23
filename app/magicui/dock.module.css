@@ -1,0 +1,41 @@
+.dock {
+  position: fixed;
+  z-index: 30;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: min(390px, 96vw);
+  padding: 6px;
+  border-radius: 24px;
+  border: 1px solid #ffffff26;
+  background: #151519ed;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 8px 32px #0008;
+}
+
+.dock a {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 4px;
+  height: 56px;
+  border-radius: 18px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+
+.dock a[aria-current] {
+  background: #ff4b451a;
+  color: #ff716c;
+}
+
+.dock a:is(:hover, :focus-visible) { color: white; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .dock svg { transition: transform 200ms ease-out; }
+  .dock a:has(+ a:hover) svg, .dock a:hover + a svg { transform: translateY(-3px) scale(1.15); }
+  .dock a:is(:hover, :focus-visible) svg { transform: translateY(-7px) scale(1.5); }
+}

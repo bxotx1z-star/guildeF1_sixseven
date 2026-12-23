@@ -110,3 +110,10 @@ test('renders Bangkok dates across midnight and preserves the precision of date-
   assert.match(formatRaceDate(timestamp), /7 ธ\.ค\. 2026.*06:00/);
   assert.equal(formatRaceDate(dateOnly), '6 ธ.ค. 2026');
 });
+
+test('retains circuit coordinates before results are available', async () => {
+  const Circuit = { circuitId: 'americas', circuitName: 'Circuit of the Americas', Location: { lat: '30.13', long: '-97.64', locality: 'Austin', country: 'USA' } };
+  const { service } = setup(path => path.includes('races') ? json([{ ...qatar, date: '2026-12-30', Circuit }]) : json([]));
+  const overview = await service.load();
+  assert.deepEqual(overview.calendar[0].venue, { name: Circuit.circuitName, lat: 30.13, lon: -97.64, city: 'Austin', country: 'USA' });
+});

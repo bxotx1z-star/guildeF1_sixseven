@@ -1,3 +1,4 @@
+import { RaceHero } from './race-hero';
 import Image from 'next/image';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -6,6 +7,7 @@ import { buildRoster, formatRaceDate, formatUpdatedAt, qatar, qatarRoster, readS
 import { loadOverview } from './_f1/vercel-overview';
 import { Arrow, QatarResult, SiteHeader } from './site-header';
 import { RefreshData } from './refresh-data';
+import { ShimmerLink } from './magicui/shimmer-link';
 
 type HomeProps = { searchParams: Promise<{ season?: string | string[] }> };
 const skipLabel = 'ข้ามไปยังรายชื่อนักขับ';
@@ -41,7 +43,7 @@ async function HomeContent({ searchParams }: HomeProps) {
   const [overview, portraits, cars] = await Promise.all([
     selected === null ? null : loadOverview(selected), mediaFiles('drivers'), mediaFiles('cars'),
   ]);
-  const season = overview?.season;
+  const season = overview?.season ?? selected ?? year;
   const hasResult = overview && 'race' in overview;
   const snapshot = overview?.status === 'error' && season === 2026;
   const race = hasResult ? overview.race : snapshot ? qatar : null;
@@ -58,6 +60,8 @@ async function HomeContent({ searchParams }: HomeProps) {
   return (
     <>
       <SiteHeader page="roster" skipTo="#drivers" skipLabel={skipLabel} />
+
+      {overview && <RaceHero calendar={overview.calendar ?? []} latest={race} initialTime={Date.now()} snapshot={snapshot} />}
 
       {race && <a className="race-strip" href="#race-results">
         <span className="shell race-strip-inner">
@@ -80,7 +84,7 @@ async function HomeContent({ searchParams }: HomeProps) {
               {message && <p role="status">{message}</p>}
               {overview && (overview.status === 'error' || overview.status === 'stale') && <RefreshData />}
             </div>
-            <a className="section-link" href="#teams">ดูทีมทั้งหมด <Arrow direction="down" /></a>
+            <ShimmerLink className="section-link" href="#teams">ดูทีมทั้งหมด <Arrow direction="down" /></ShimmerLink>
           </div>
           <div className="card-grid driver-grid">
             {teams.flatMap((team, teamIndex) => team.drivers.map((driver) => (
@@ -115,7 +119,7 @@ async function HomeContent({ searchParams }: HomeProps) {
               <h2 id="teams-title">ทีม F1 {season}</h2>
               {race && <p>ทีมที่ปรากฏในผลสนามนี้ {teams.length} ทีม</p>}
             </div>
-            <a className="section-link" href="#drivers">กลับไปดูนักขับ <Arrow direction="up" /></a>
+            <ShimmerLink className="section-link" href="#drivers">กลับไปดูนักขับ <Arrow direction="up" /></ShimmerLink>
           </div>
           <div className="card-grid team-grid">
             {teams.map((team) => (

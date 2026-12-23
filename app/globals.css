@@ -83,28 +83,8 @@ h1, h2, h3 { min-width: 0; overflow-wrap: break-word; }
   clip-path: polygon(32% 0, 52% 0, 20% 100%, 0 100%, 32% 0, 59% 0, 79% 0, 47% 100%, 27% 100%, 59% 0, 86% 0, 100% 0, 68% 100%, 54% 100%, 86% 0);
 }
 
-.masthead nav { display: flex; align-items: center; gap: clamp(var(--space-4), 4vi, var(--space-16)); }
-
-.masthead nav a {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  color: var(--ink);
-  font-size: clamp(1rem, 1.32vi, 1.25rem);
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.masthead nav a:hover, .masthead nav a:focus-visible { color: var(--signal); }
-
-body:not(:has(:target)) .masthead nav a[href='#drivers'],
-body:has(.driver-section:target) .masthead nav a[href='#drivers'],
-body:has(.team-section :target, .team-section:target) .masthead nav a[href='#teams'] {
-  color: var(--signal);
-  text-decoration: underline;
-  text-underline-offset: 0.5em;
-}
+html { scroll-padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 
 .race-strip {
   display: block;
@@ -341,7 +321,7 @@ body:has(.team-section :target, .team-section:target) .masthead nav a[href='#tea
 }
 
 @media (max-width: 41.25rem) {
-  .masthead nav { flex-wrap: wrap; }
+
   .race-strip-inner { gap: var(--space-1) var(--space-2); font-size: 0.875rem; }
   .race-name { padding-inline-start: var(--space-2); }
   .race-strip .arrow { margin-inline-start: auto; }
@@ -358,14 +338,4 @@ body:has(.team-section :target, .team-section:target) .masthead nav a[href='#tea
   .race-strip time { display: none; }
 }
 
-.masthead nav a[aria-current] {
-  color: var(--signal);
-  text-decoration: underline;
-  text-underline-offset: 0.5em;
-}
-
 .arrow-left { transform: rotate(180deg); }
-
-@media (max-width: 26rem) {
-  .masthead nav { gap: var(--space-3); }
-}

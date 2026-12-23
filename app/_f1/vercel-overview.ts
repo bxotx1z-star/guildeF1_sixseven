@@ -13,7 +13,7 @@ const sharedOverview = unstable_cache(async (season?: number) => {
   const overview = await jolpica.load(season);
   if (overview.status !== 'fresh') throw new UncacheableOverview(overview);
   return overview;
-}, ['jolpica-home-v2'], { revalidate: 900 });
+}, ['jolpica-home-v3'], { revalidate: 900 });
 
 export async function loadOverview(season?: number): Promise<Overview> {
   if (process.env.VERCEL !== '1') return jolpica.load(season);

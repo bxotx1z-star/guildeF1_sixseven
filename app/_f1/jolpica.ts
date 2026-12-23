@@ -1,9 +1,9 @@
 const hour = 3600000;
 const day = 24 * hour;
-export type Race = { season: number; round: number; name: string; date: string; startsAt: string | null; circuitId: string };
+export type Race = { season: number; round: number; name: string; date: string; startsAt: string | null; circuitId: string; venue?: { name: string; city: string; country: string; lat: number; lon: number } };
 export type Result = { id: string; givenName: string; familyName: string; team: { id: string; name: string } | null; number: number | null; status: string | null; positionText: string | null; points: number | null };
 type Classification = { race: Race; results: Result[] };
-type Overview = (Classification & { status: 'fresh' | 'stale'; season: number; fetchedAt: number }) | { status: 'empty' | 'error'; season: number | undefined };
+type Overview = { calendar?: Race[] } & ((Classification & { status: 'fresh' | 'stale'; season: number; fetchedAt: number }) | { status: 'empty' | 'error'; season: number | undefined });
 
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid Jolpica object');
@@ -25,7 +25,14 @@ function raceOf(row: Record<string, unknown>): Race {
   const midnight = Date.parse(date);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== date) throw new Error('Invalid race date');
   const start = typeof row.time === 'string' && /^\d{2}:\d{2}:\d{2}Z$/.test(row.time) ? Date.parse(date + 'T' + row.time) : NaN;
-  return { season: integer(row.season), round: integer(row.round), name: string(row.raceName), date, startsAt: Number.isFinite(start) ? new Date(start).toISOString() : null, circuitId: string(object(row.Circuit).circuitId) };
+  const circuit = object(row.Circuit);
+  const place = circuit.Location && typeof circuit.Location === 'object' ? object(circuit.Location) : {};
+  const lat = Number(place.lat || NaN);
+  const lon = Number(place.long || NaN);
+  const venue = Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? {
+    lat, lon, name: String(circuit.circuitName ?? ''), city: String(place.locality ?? ''), country: String(place.country ?? ''),
+  } : undefined;
+  return { venue, season: integer(row.season), round: integer(row.round), name: string(row.raceName), date, startsAt: Number.isFinite(start) ? new Date(start).toISOString() : null, circuitId: string(circuit.circuitId) };
 }
 
 function resultOf(value: unknown): Result {
@@ -205,10 +212,10 @@ export function createJolpicaOverview({ now = Date.now, sleep = (ms: number): Pr
           if (!current) return 7 * day;
           return races?.some(race => race.startsAt && now() >= Date.parse(race.startsAt) && now() - Date.parse(race.startsAt) <= 48 * hour) ? 15 * 60000 : hour;
         }, current ? 3 * day : 30 * day);
-        if (!entry.value) return { status: calendar ? 'empty' : 'error', season };
-        return { ...entry.value, season, status: entry.stale || !calendar || calendar.stale ? 'stale' : 'fresh', fetchedAt: entry.fetchedAt };
+        if (!entry.value) return { status: calendar ? 'empty' : 'error', calendar: races, season };
+        return { ...entry.value, calendar: races, season, status: entry.stale || !calendar || calendar.stale ? 'stale' : 'fresh', fetchedAt: entry.fetchedAt };
       } catch {
-        return { status: 'error', season };
+        return { status: 'error', calendar: calendar?.value, season };
       }
     },
   };

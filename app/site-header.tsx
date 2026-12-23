@@ -1,3 +1,4 @@
+import { Dock } from './magicui/dock';
 import Link from 'next/link';
 
 export const QatarResult = 'https://www.formula1.com/en/results/2026/races/1301/qatar/race-result';
@@ -11,26 +12,18 @@ export function Arrow({ direction = 'right' }: { direction?: 'right' | 'down' | 
 }
 
 export function SiteHeader({ page, skipTo, skipLabel }: { page: 'roster' | 'basics' | 'wheel'; skipTo: string; skipLabel: string }) {
-  const isRoster = page === 'roster';
-  const basicsCurrent = page === 'basics' ? 'page' : page === 'wheel' ? 'location' : undefined;
-
   return (
     <>
       <a className="skip-link" href={skipTo}>{skipLabel}</a>
-      <header className="site-header">
+      <header id="top" className="site-header">
         <div className="shell masthead">
           <Link className="wordmark" href="/" lang="en">
             <span className="wordmark-stripes" aria-hidden="true" />
             F1 <span>Guide</span>
           </Link>
-          <nav aria-label="เมนูหลัก">
-            <Link href="/basics" aria-current={basicsCurrent}>เบสิค F1</Link>
-            <a href={isRoster ? '#drivers' : '/#drivers'}>นักขับ</a>
-            <a href={isRoster ? '#teams' : '/#teams'}>ทีม</a>
-            <a href={isRoster ? '#race-results' : '/#race-results'}>ผลการแข่งขัน</a>
-          </nav>
         </div>
       </header>
+      <Dock roster={page === 'roster'} />
     </>
   );
 }

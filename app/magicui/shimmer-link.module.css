@@ -1,0 +1,38 @@
+.link {
+  position: relative;
+  isolation: isolate;
+}
+
+.spark {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spark {
+    display: block;
+    overflow: hidden;
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    mask-composite: exclude;
+  }
+
+  .spark::before {
+    content: '';
+    position: absolute;
+    width: 150%;
+    aspect-ratio: 1;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    background: conic-gradient(transparent 270deg, var(--signal) 360deg);
+    animation: shimmer 4s linear infinite;
+  }
+}
+
+@keyframes shimmer {
+  to { transform: rotate(1turn); }
+}

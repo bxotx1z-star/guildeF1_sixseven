@@ -28,7 +28,7 @@ export function formatUpdatedAt(value: number) {
   return dateFormat.format(value) + ' ' + timeFormat.format(value) + ' น.';
 }
 
-export const qatar: Race = { season: 2026, round: 22, circuitId: 'losail', name: 'กาตาร์ กรังด์ปรีซ์', date: '2026-11-29', startsAt: '2026-11-29T16:00:00Z' };
+export const qatar: Race = { season: 2026, round: 22, circuitId: 'losail', venue: { name: 'Lusail International Circuit', city: 'Lusail', country: 'Qatar', lat: 25.49, lon: 51.45 }, name: 'กาตาร์ กรังด์ปรีซ์', date: '2026-11-29', startsAt: '2026-11-29T16:00:00Z' };
 export const qatarRoster = snapshot.map(team => ({ ...team, assetId: team.id, drivers: team.drivers.map(driver => ({ ...driver, assetId: driver.id })) }));
 
 export function buildRoster(race: Race, results: Result[]) {
