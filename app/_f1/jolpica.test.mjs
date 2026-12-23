@@ -117,3 +117,25 @@ test('retains circuit coordinates before results are available', async () => {
   const overview = await service.load();
   assert.deepEqual(overview.calendar[0].venue, { name: Circuit.circuitName, lat: 30.13, lon: -97.64, city: 'Austin', country: 'USA' });
 });
+
+test('uses the Bangkok year to recover results when the first calendar fails', async () => {
+  const { service, calls } = setup(path => path.includes('races')
+    ? new Response(null, { status: 502 })
+    : json([{ ...abuDhabi, Results: [norris] }]));
+  const overview = await service.load();
+  assert.equal(overview.status, 'stale');
+  assert.equal(overview.race.season, 2026);
+  assert.deepEqual(calls, ['current/races.json', 'current/races.json', '2026/last/results.json']);
+});
+
+test('respects a cold calendar cooldown and rejects a different season', async () => {
+  const { service, calls, advance } = setup((path, _, count) =>
+    count === 1 ? new Response(null, { status: 429, headers: { 'Retry-After': '60' } })
+    : path.includes('races') ? new Response(null, { status: 502 })
+    : json([{ ...abuDhabi, season: '2025', Results: [norris] }]));
+  assert.equal((await service.load()).status, 'error');
+  assert.equal(calls.length, 1);
+  advance(61000);
+  assert.equal((await service.load()).status, 'error');
+  assert.equal(calls.at(-1), '2026/last/results.json');
+});

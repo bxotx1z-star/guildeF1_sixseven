@@ -1,4 +1,4 @@
-import { AnimationToggle } from './animations';
+import { Navigation, Breadcrumbs } from './navigation';
 import { Dock } from './magicui/dock';
 import Link from 'next/link';
 
@@ -12,20 +12,22 @@ export function Arrow({ direction = 'right' }: { direction?: 'right' | 'down' | 
   );
 }
 
-export function SiteHeader({ page, skipTo, skipLabel }: { page: 'roster' | 'basics' | 'wheel'; skipTo: string; skipLabel: string }) {
+export function SiteHeader({ page, skipTo, skipLabel }: { page: 'roster' | 'basics' | 'wheel' | 'data'; skipTo: string; skipLabel: string }) {
   return (
     <>
       <a className="skip-link" href={skipTo}>{skipLabel}</a>
-      <header id="top" className="site-header">
+      <div id="top" tabIndex={-1} />
+      <header className="site-header">
         <div className="shell masthead">
           <Link className="wordmark" href="/" lang="en">
             <span className="wordmark-stripes" aria-hidden="true" />
             F1 <span>Guide</span>
           </Link>
-          <AnimationToggle />
+          <Navigation />
         </div>
       </header>
-      <Dock roster={page === 'roster'} />
+      <Breadcrumbs />
+      {page !== 'data' && <Dock roster={page === 'roster'} />}
     </>
   );
 }

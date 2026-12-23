@@ -1,26 +1,33 @@
 const hour = 3600000;
 const day = 24 * hour;
-export type Race = { season: number; round: number; name: string; date: string; startsAt: string | null; circuitId: string; venue?: { name: string; city: string; country: string; lat: number; lon: number } };
+export type Race = { season: number; round: number; name: string; date: string; startsAt: string | null; circuitId: string; sprint?: boolean; sprintStart?: number; qualifyingStart?: number; venue?: { name: string; city: string; country: string; lat: number; lon: number } };
 export type Result = { id: string; givenName: string; familyName: string; team: { id: string; name: string } | null; number: number | null; status: string | null; positionText: string | null; points: number | null };
 type Classification = { race: Race; results: Result[] };
 type Overview = { calendar?: Race[] } & ((Classification & { status: 'fresh' | 'stale'; season: number; fetchedAt: number }) | { status: 'empty' | 'error'; season: number | undefined });
 
-function object(value: unknown): Record<string, unknown> {
+export function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid Jolpica object');
   return value as Record<string, unknown>;
 }
 
-function string(value: unknown) {
+export function string(value: unknown) {
   if (typeof value !== 'string' || !value.trim()) throw new Error('Invalid Jolpica field');
   return value.trim();
 }
 
-function integer(value: unknown) {
+export function integer(value: unknown) {
   if (typeof value !== 'string' || !/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))) throw new Error('Invalid Jolpica integer');
   return Number(value);
 }
 
-function raceOf(row: Record<string, unknown>): Race {
+function sessionStart(value: unknown) {
+  if (!value || typeof value !== 'object') return undefined;
+  const session = object(value);
+  const instant = Date.parse(String(session.date) + 'T' + String(session.time));
+  return Number.isFinite(instant) ? instant : undefined;
+}
+
+export function raceOf(row: Record<string, unknown>): Race {
   const date = string(row.date);
   const midnight = Date.parse(date);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(midnight) || new Date(midnight).toISOString().slice(0, 10) !== date) throw new Error('Invalid race date');
@@ -32,7 +39,8 @@ function raceOf(row: Record<string, unknown>): Race {
   const venue = Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? {
     lat, lon, name: String(circuit.circuitName ?? ''), city: String(place.locality ?? ''), country: String(place.country ?? ''),
   } : undefined;
-  return { venue, season: integer(row.season), round: integer(row.round), name: string(row.raceName), date, startsAt: Number.isFinite(start) ? new Date(start).toISOString() : null, circuitId: string(circuit.circuitId) };
+  return { venue, sprint: !!row.Sprint, sprintStart: sessionStart(row.Sprint), qualifyingStart: sessionStart(row.Qualifying),
+    season: integer(row.season), round: integer(row.round), name: string(row.raceName), date, startsAt: Number.isFinite(start) ? new Date(start).toISOString() : null, circuitId: string(circuit.circuitId) };
 }
 
 function resultOf(value: unknown): Result {
@@ -49,7 +57,7 @@ function resultOf(value: unknown): Result {
   };
 }
 
-function createCache<T>(now: () => number) {
+export function createCache<T>(now: () => number) {
   type Entry = { value: T; fetchedAt: number; expires: number; staleUntil: number; stale: boolean };
   const entries = new Map<string, Entry>();
   const pending = new Map<string, Promise<Entry>>();
@@ -61,7 +69,10 @@ function createCache<T>(now: () => number) {
     const refresh = (async () => {
       try {
         const value = await load();
-        if (value == null && previous?.value != null && previous.staleUntil > now()) throw new Error('Classification temporarily unavailable');
+        const empty = Array.isArray(value) && !value.length && Array.isArray(previous?.value) && previous.value.length > 0;
+        if ((value == null || empty) && previous?.value != null && previous.staleUntil > now()) {
+          throw new Error('Classification temporarily unavailable');
+        }
         const fetchedAt = now();
         const entry = { value, fetchedAt, expires: fetchedAt + ttl(value), staleUntil: fetchedAt + staleAge, stale: false };
         entries.delete(key);
@@ -85,17 +96,23 @@ export function createJolpicaOverview({ now = Date.now, sleep = (ms: number): Pr
   const resultCache = createCache<Classification | null>(now);
   let nextRequest = 0;
   let blockedUntil = 0;
+  let deniedUntil = 0;
   let cooldown = 60000;
   const sent: number[] = [];
 
-  async function get(path: string, offset: number, deadline: number): Promise<unknown> {
-    for (let attempt = 0; attempt < 2; attempt++) {
+  async function get(path: string, offset: number, deadline: number, attempts = 2): Promise<unknown> {
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      if (attempt) await sleep(250 * 2 ** (attempt - 1) + Math.floor(Math.random() * 100));
       const time = now();
+      if (deniedUntil > time) throw new Error('Jolpica HTTP 403');
       const start = Math.max(time, nextRequest);
-      if (blockedUntil > time || start >= deadline) throw new Error('Jolpica unavailable');
+      if (blockedUntil > time) throw new Error('Jolpica cooldown');
+      if (start >= deadline) throw new Error('Jolpica unavailable');
       nextRequest = start + 500;
       if (start > time) await sleep(start - time);
-      if (blockedUntil > now() || now() >= deadline) throw new Error('Jolpica unavailable');
+      if (deniedUntil > now()) throw new Error('Jolpica HTTP 403');
+      if (blockedUntil > now()) throw new Error('Jolpica cooldown');
+      if (now() >= deadline) throw new Error('Jolpica unavailable');
       while (sent.length && sent[0] <= now() - hour) sent.shift();
       if (sent.length >= 350) throw new Error('Jolpica hourly budget');
       sent.push(now());
@@ -106,8 +123,7 @@ export function createJolpicaOverview({ now = Date.now, sleep = (ms: number): Pr
           cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(Math.min(2500, deadline - now())),
         });
       } catch (error) {
-        if (attempt) throw error;
-        await sleep(250 + Math.floor(Math.random() * 100));
+        if (attempt + 1 === attempts || (error instanceof Error && !['TypeError', 'TimeoutError', 'AbortError'].includes(error.name))) throw error;
         continue;
       }
       const retryAfter = response.headers.get('Retry-After');
@@ -117,10 +133,11 @@ export function createJolpicaOverview({ now = Date.now, sleep = (ms: number): Pr
         cooldown = Math.min(cooldown * 2, 15 * 60000);
         throw new Error('Jolpica cooldown');
       }
-      if (response.status >= 500 && !attempt) {
-        await sleep(250 + Math.floor(Math.random() * 100));
-        continue;
+      if (response.status === 403) {
+        deniedUntil = now() + 5 * 60000;
+        throw new Error('Jolpica HTTP 403');
       }
+      if ([408, 500, 502, 503, 504].includes(response.status) && attempt + 1 < attempts) continue;
       if (response.status === 404 && path.endsWith('/results.json')) return null;
       if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) throw new Error('Jolpica HTTP ' + response.status);
       cooldown = 60000;
@@ -173,27 +190,33 @@ export function createJolpicaOverview({ now = Date.now, sleep = (ms: number): Pr
     return unique.size ? { race, results: [...unique.values()] } : null;
   }
 
+  function loadCalendar(requested?: number) {
+    const key = String(requested ?? 'current');
+    const historical = requested !== undefined && requested < Number(new Intl.DateTimeFormat('en', { timeZone: 'Asia/Bangkok', year: 'numeric' }).format(now()));
+    return calendarCache(key, async () => {
+      const races = (await pages(key + '/races.json', false)).map(raceOf);
+      if (races.some(race => race.season !== (requested ?? races[0]?.season))) throw new Error('Mixed calendar seasons');
+      return races.sort((a, b) => a.round - b.round);
+    }, races => {
+      if (!races.length) return 5 * 60000;
+      if (historical) return 7 * day;
+      return races.some(race => race.startsAt && Date.parse(race.startsAt) - now() <= 48 * hour && now() - Date.parse(race.startsAt) <= day) ? hour : 6 * hour;
+    }, historical ? 30 * day : 3 * day);
+  }
+
   return {
+    get, loadCalendar,
     async load(requested?: number): Promise<Overview> {
       let season = requested;
-      const key = String(requested ?? 'current');
       const year = Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Asia/Bangkok' }).format(now()));
-      const historical = requested !== undefined && requested < year;
       let calendar: Awaited<ReturnType<typeof calendarCache>> | undefined;
       try {
-        calendar = await calendarCache(key, async () => {
-          const races = (await pages(key + '/races.json', false)).map(raceOf);
-          if (races.some(race => race.season !== (requested ?? races[0]?.season))) throw new Error('Mixed calendar seasons');
-          return races.sort((a, b) => a.round - b.round);
-        }, races => {
-          if (!races.length) return 5 * 60000;
-          if (historical) return 7 * day;
-          return races.some(race => race.startsAt && Date.parse(race.startsAt) - now() <= 48 * hour && now() - Date.parse(race.startsAt) <= day) ? hour : 6 * hour;
-        }, historical ? 30 * day : 3 * day);
+        calendar = await loadCalendar(requested);
         season ??= calendar.value[0]?.season;
         if (!calendar.value.length) return { status: 'empty', season };
       } catch {
-        if (season === undefined) return { status: 'error', season };
+        // A cold calendar failure need not prevent a verified classification.
+        season ??= year;
       }
       try {
         const races = calendar?.value;

@@ -6,12 +6,13 @@ import { Arrow } from '../../site-header';
 import { wheelControls, type WheelControl } from './controls';
 import type { WheelScene } from './wheel-scene';
 
-export function WheelViewer() {
+export function WheelViewer({ hasModel }: { hasModel: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<WheelScene>(null);
   const drag = useRef<{ id: number; x: number; y: number }>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
+  const [schematic, setSchematic] = useState(false);
   const [active, setActive] = useState<WheelControl | null>(null);
 
   useEffect(() => {
@@ -21,18 +22,19 @@ export function WheelViewer() {
 
     const controller = new AbortController();
     const lost = () => setStatus('unavailable');
-    const restored = () => setStatus('ready');
+    const restored = () => { if (sceneRef.current) setStatus('ready'); };
     canvas.addEventListener('webglcontextlost', lost);
     canvas.addEventListener('webglcontextrestored', restored);
 
     import('./wheel-scene').then(async ({ mountWheel }) => {
       if (controller.signal.aborted) return;
-      const viewer = await mountWheel(stage, canvas, controller.signal);
+      const viewer = await mountWheel(stage, canvas, controller.signal, hasModel);
       if (controller.signal.aborted) {
         viewer?.dispose();
         return;
       }
       sceneRef.current = viewer;
+      setSchematic(Boolean(viewer?.schematic));
       setStatus(viewer ? 'ready' : 'unavailable');
     }).catch(() => {
       if (!controller.signal.aborted) setStatus('unavailable');
@@ -45,7 +47,7 @@ export function WheelViewer() {
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
-  }, []);
+  }, [hasModel]);
 
   useEffect(() => { sceneRef.current?.select(active?.id ?? null); }, [active, status]);
 
@@ -135,7 +137,7 @@ export function WheelViewer() {
           </div>
           {status !== 'ready' && (
             <p className="wheel-stage-message" role="status">
-              {status === 'loading' ? 'กำลังโหลดโมเดล 3D…' : 'อุปกรณ์นี้เปิดโมเดล 3D ไม่ได้ ดูหน้าที่ของปุ่มจากรายการด้านล่างได้ครับ'}
+              {status === 'loading' ? 'กำลังโหลดโมเดล 3D…' : 'เปิดภาพ 3D ไม่สำเร็จ ดูปุ่มทั้ง 25 รายการด้านล่างได้'}
             </p>
           )}
         </div>
@@ -150,7 +152,7 @@ export function WheelViewer() {
 
       {status === 'ready' && (
         <div className="shell wheel-actions">
-          <p><span className="wheel-follow-hint">เลื่อนเมาส์เพื่อเอียง </span>ลากเพื่อหมุน ชี้หรือแตะปุ่มเพื่อดูหน้าที่</p>
+          <p>{schematic && <strong>แบบจำลองเพื่อการเรียนรู้ · ตำแหน่งโดยประมาณ<br /></strong>}<span className="wheel-follow-hint">เลื่อนเมาส์เพื่อเอียง </span>ลากเพื่อหมุน ชี้หรือแตะปุ่มเพื่อดูหน้าที่</p>
           <div className="wheel-view-controls" role="group" aria-label="ปรับมุมพวงมาลัย">
             <button type="button" aria-label="หมุนพวงมาลัยไปทางซ้าย" onClick={() => sceneRef.current?.rotate(-35, 0)}>
               <Arrow direction="left" />
@@ -163,7 +165,7 @@ export function WheelViewer() {
         </div>
       )}
 
-      <details className="shell wheel-directory">
+      <details className="shell wheel-directory" open={status === 'unavailable'}>
         <summary>รายการปุ่มและตัวควบคุม</summary>
         <dl>
           {wheelControls.map(control => (

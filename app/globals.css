@@ -48,16 +48,7 @@ h1, h2, h3 { min-width: 0; overflow-wrap: break-word; }
 
 .skip-link:focus { transform: none; }
 
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  background: linear-gradient(134deg, transparent 32%, #eee7f918 40%, #fff4 43%, #fff1 46%, #fff5 50%, transparent 56%);
-  mask-image: radial-gradient(ellipse 42% 66% at 70% 0%, black, transparent);
-  filter: blur(18px);
-}
+
 
 .masthead {
   min-height: clamp(4.25rem, 6.1vi, 6.5rem);
@@ -260,7 +251,7 @@ body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 .driver-team {
   display: inline-flex;
   align-items: center;
-  min-height: 24px;
+  min-height: 44px;
   margin-block-start: var(--space-1);
   color: var(--card-muted);
   font: 500 clamp(0.75rem, 5.5cqi, 1rem)/1.3 var(--font-display);
@@ -353,3 +344,12 @@ body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 .arrow-left { transform: rotate(180deg); }
 
 .motion-toggle { background: #ffffff10; color: var(--ink); cursor: pointer; font: inherit; font-size: .875rem; white-space: nowrap; }
+
+.card img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card .media-alt { position:absolute; right:5%; bottom:8%; font:700 2rem var(--font-display); opacity:.42; }
+.team-card .media-alt { font:inherit; }
+.race-results-scroll { overscroll-behavior-x: contain; }
+@media(max-width:600px) {
+ .race-results :is(th,td) { padding: 10px; font-size: .9rem; }
+ .race-results tbody th { position: static; }
+}

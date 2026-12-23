@@ -6,6 +6,7 @@ import '@fontsource/kanit/thai-700.css';
 import '@fontsource/chakra-petch/latin-500.css';
 import '@fontsource/chakra-petch/latin-700.css';
 import './globals.css';
+import './motorsport.css';
 
 export const metadata: Metadata = {
   title: 'นักขับและทีม Formula 1 | F1 Guide',

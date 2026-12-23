@@ -3,30 +3,32 @@
   display: grid;
   grid-template-columns: 3fr 2fr;
   align-items: center;
-  padding: clamp(20px, 4vw, 64px);
+  padding: clamp(20px, 2vw, 32px) clamp(20px, 4vw, 64px);
   background: var(--glass);
-  backdrop-filter: blur(24px);
   border: 1px solid #ffffff26;
-  border-radius: clamp(26px, 3vw, 46px);
+  border-left:4px solid var(--red);
+  border-radius: var(--radius);
   box-shadow: var(--glass-shadow);
 }
 .hero a { background: #fcf9fa; color: #16151a; border-radius: 14px; }
 .hero a:hover { background: #e7e5ec; }
-.hero strong { color: var(--signal); font-size: .875rem; letter-spacing: .09em; }
+.hero strong { color: #ff706a; font-size: .875rem; letter-spacing: .09em; }
 .hero h2 { font: 500 clamp(2rem, 4vw, 4rem)/1.12 var(--font-body); letter-spacing: -.025em; margin: .65rem 0; }
 .hero p { margin: 0; color: var(--muted); }
 .hero time { display: block; margin: .4rem 0 1.25rem; }
 .timer { display: flex; gap: clamp(12px, 2vw, 32px); margin-bottom: 1.25rem; }
 .timer span { display: grid; color: var(--muted); font-size: .85rem; }
 .timer b { color: var(--ink); font: 600 2rem/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
-.viewport { width: min(100%, 420px); justify-self: center; position: relative; }
+.viewport { width: min(100%, 340px); justify-self: center; position: relative; }
 
 .globe:empty + .controls { display: none; }
 .controls { display: flex; justify-content: center; gap: 6px; margin-block: 8px 16px; }
 .controls button { min-width: 44px; min-height: 44px; border: 1px solid var(--edge); background: #ffffff10; color: var(--ink); border-radius: 22px; cursor: pointer; font: inherit; }
 .controls button:nth-child(2) { padding-inline: 16px; }
 .controls button:hover { border-color: var(--signal); }
-.globe:not(:empty) { aspect-ratio: 1; }
+.globe { aspect-ratio: 1; }
+.viewport:has(.globe[data-unavailable]) { display: none; }
+.inner:has(.globe[data-unavailable]) { grid-template-columns: 1fr; }
 .globe canvas { width: 100% !important; height: 100% !important; cursor: grab; touch-action: none; display: block; }
 .globe canvas:active { cursor: grabbing; }
 @media (max-width: 700px) {

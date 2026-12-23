@@ -9,8 +9,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test app/_f1/jolpica.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test app/_f1/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint app"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.3.0",
@@ -27,6 +28,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
+    "oxlint": "^1.99.0",
     "typescript": "^7.0.2"
   }
 }

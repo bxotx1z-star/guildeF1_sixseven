@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import type { Metadata } from 'next';
 import { SiteHeader } from '../../site-header';
 import { WheelViewer } from './wheel-viewer';
@@ -9,16 +10,17 @@ export const metadata: Metadata = {
 };
 
 export default function SteeringWheelPage() {
+  const hasModel = existsSync('public/models/f1_steering_wheel_w11.glb');
   return (
     <>
       <SiteHeader page="wheel" skipTo="#steering-wheel" skipLabel="ข้ามไปยังพวงมาลัย 3D" />
       <main className="wheel-page">
         <header className="shell wheel-toolbar">
-          <h1 className="wheel-title" id="steering-wheel" tabIndex={-1}>พวงมาลัย <span lang="en">Mercedes W11</span></h1>
+          <h1 className="wheel-title" id="steering-wheel" tabIndex={-1}>พวงมาลัย <span lang="en">Mercedes W11 · 2020</span></h1>
         </header>
-        <WheelViewer />
+        <WheelViewer hasModel={hasModel} />
         <footer className="shell wheel-credit">
-          <a href="https://sketchfab.com/3d-models/f1-steering-wheel-w11-97e6f81365714a78a784c4bc92903b7b">โมเดล 3D โดย pawel7557</a>
+          {hasModel && <a href="https://sketchfab.com/3d-models/f1-steering-wheel-w11-97e6f81365714a78a784c4bc92903b7b">ต้นฉบับโมเดล 3D โดย pawel7557</a>}
           <a href="https://www.mercedesamgf1.com/news/how-does-an-f1-steering-wheel-work">คู่มือพวงมาลัย Mercedes</a>
         </footer>
       </main>

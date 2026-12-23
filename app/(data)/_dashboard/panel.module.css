@@ -1,0 +1,348 @@
+.main,
+.stack,
+.panel,
+.preview,
+.card,
+.event,
+.profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  align-content: start;
+}
+.main {
+  padding-block: 22px 52px;
+  gap: 26px;
+}
+.main h1 {
+  font: 700 clamp(2.2rem, 5vw, 4.7rem) / 1.15 var(--font-display);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.main h2,
+.preview h2 {
+  font-size: clamp(1.25rem, 2.2vw, 1.9rem);
+  line-height: 1.28;
+}
+.main small {
+  font: 700 0.9rem var(--font-display);
+  color: #ff736f;
+  letter-spacing: 0.07em;
+}
+.main time,
+.main p,
+.note,
+.sub,
+.source {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.heading,
+.filters,
+.next,
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: end;
+  justify-content: space-between;
+  min-width: 0;
+}
+.heading > *,
+.next > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.field {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.heading .field {
+  flex: 0 1 auto;
+}
+.field input,
+.field select,
+.tabs button {
+  min-height: 46px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: #191c22;
+  border: 1px solid #41444e;
+}
+.field select,
+.tabs button,
+.explain summary {
+  cursor: pointer;
+}
+.field select {
+  text-overflow: ellipsis;
+}
+.filters {
+  justify-content: start;
+  align-items: end;
+}
+.filters .field {
+  flex: 1 1 240px;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 12px;
+}
+.tabs button {
+  flex: 1 1 auto;
+  border-color: transparent;
+  background: #202229;
+}
+.tabs button[aria-selected='true'] {
+  background: #b9191a;
+  color: #fff;
+  border-color: #e83636;
+}
+.panel,
+.profile,
+.card,
+.event,
+.next {
+  background: #14161b;
+  padding: clamp(14px, 2vw, 28px);
+  border-radius: 12px;
+  border: 1px solid var(--edge);
+}
+.next {
+  border-left: 4px solid var(--red);
+  align-items: center;
+  background: #17191e;
+}
+.next strong {
+  font: 700 clamp(1.45rem, 3vw, 2.4rem) var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.grid,
+.duo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+}
+.event,
+.card {
+  text-decoration: none;
+  gap: 8px;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+  overflow-wrap: anywhere;
+}
+.event b {
+  font: 700 1.25rem var(--font-display);
+}
+.event[aria-current] {
+  border-color: var(--red);
+}
+.card,
+.profile {
+  border-top: 4px solid var(--team-high, #737887);
+}
+.card strong {
+  font: italic 700 1.6rem var(--font-display);
+}
+.card b {
+  font-weight: 500;
+}
+.scroll {
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  overflow: auto;
+  max-width: 100%;
+  max-height: 70svh;
+  overscroll-behavior-x: contain;
+  scrollbar-color: #666c77 #14161b;
+}
+.scroll table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: left;
+  background: #101216;
+  font-variant-numeric: tabular-nums;
+}
+.scroll :is(td, th) {
+  padding: 6px 12px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--edge);
+  height: 52px;
+}
+.scroll thead th {
+  background: #22252b;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: #dfe1ea;
+  font-weight: 500;
+}
+.scroll tbody tr:hover {
+  background: #1c1e23;
+}
+.scroll tbody th {
+  border-left: 3px solid var(--team-high, transparent);
+  font-family: var(--font-display);
+}
+.scroll th a {
+  text-decoration: none;
+}
+.scroll a,
+.source a,
+.preview a,
+.main a:not(.event, .card),
+.explain summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+.profile a {
+  margin-right: 16px;
+}
+.scroll a:hover,
+.main a:not(.event, .card):hover,
+.preview a:hover {
+  color: #ff7772;
+}
+.bar {
+  height: 5px;
+  background: #333641;
+  min-width: 70px;
+  margin-top: 4px;
+}
+.bar i {
+  background: var(--team-high, #b7bfce);
+  height: 100%;
+  display: block;
+}
+.note {
+  overflow-wrap: anywhere;
+}
+.note strong {
+  color: #ffd387;
+}
+.note button {
+  margin: 6px 10px;
+  font: inherit;
+}
+.explain summary {
+  display: list-item;
+  padding-block: 10px;
+  color: #ff8582;
+}
+.stats {
+  justify-content: flex-start;
+  gap: 16px 40px;
+}
+.stats span {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.stats b {
+  display: block;
+  color: var(--ink);
+  font: 700 clamp(1.6rem, 3.4vw, 3rem) var(--font-display);
+}
+.portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  background: color-mix(in srgb, var(--team-high, #666) 22%, #111318);
+  border-radius: 8px;
+}
+.portrait span {
+  font: italic 700 4rem var(--font-display);
+}
+.portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  z-index: 0;
+}
+.preview {
+  margin-top: 60px;
+  gap: 24px;
+}
+.preview .duo {
+  grid-template-columns: minmax(0, 1fr);
+}
+.preview .scroll :is(th, td) {
+  padding: 5px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.preview .bar {
+  min-width: 44px;
+}
+.loading {
+  min-height: 52vh;
+  padding-block: 24px;
+  background: repeating-linear-gradient(transparent 0 14px, #17191e 14px 60px) 0 60px / 100% calc(100% - 60px)
+    no-repeat;
+}
+@media (min-width: 760px) {
+  .profile {
+    grid-template-columns: minmax(180px, 25%) minmax(0, 1fr);
+  }
+  .tabs button {
+    flex: none;
+    padding-inline: 24px;
+  }
+  .preview .duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (hover: hover) {
+  .card:hover,
+  .event:hover {
+    background: #202329;
+    border-color: var(--team-high, #fa635d);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .event {
+    transition: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .main .scroll :is(td, th) {
+    padding: 4px 7px;
+    font-size: 0.91rem;
+  }
+  .main .scroll[data-ranking] tbody th a {
+    width: clamp(112px, 39vw, 176px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .main .scroll[data-ranking] .bar {
+    min-width: 52px;
+  }
+  .tabs button {
+    flex: 1 0 42%;
+  }
+}

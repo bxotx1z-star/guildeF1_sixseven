@@ -17,7 +17,11 @@ function Globe({ lat, lon }: { lat: number; lon: number }) {
   useEffect(() => {
     const root = host.current!;
     const canvas = document.createElement('canvas');
-    if (!canvas.getContext('webgl2', { alpha: true, antialias: true })) return;
+    if (!canvas.getContext('webgl2', { alpha: true, antialias: true })) {
+      root.dataset.unavailable = 'true';
+      return;
+    }
+    delete root.dataset.unavailable;
     root.append(canvas);
     const target = -Math.PI / 2 - lon * Math.PI / 180;
     const tilt = lat * Math.PI / 180;

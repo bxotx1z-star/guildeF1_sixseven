@@ -23,7 +23,8 @@ export function Dock({ roster }: { roster: boolean }) {
     const sections = ['drivers', 'teams', 'race-results'].map(id => document.getElementById(id));
     function update() {
       const current = sections.findLast(section => section && section.getBoundingClientRect().top <= innerHeight * 0.25);
-      setActive(scrollY < 2 ? 'top' : current?.id ?? 'top');
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      setActive(scrollY < 2 ? 'top' : atEnd ? 'race-results' : current?.id ?? 'top');
     }
     update();
     window.addEventListener('scroll', update, { passive: true });

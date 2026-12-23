@@ -6,8 +6,8 @@ const driverIds = [
   'lawson', 'arvid_lindblad', 'gasly', 'colapinto', 'bearman', 'rafael_camara', 'hulkenberg', 'bortoleto',
   'sainz', 'albon', 'alonso', 'stroll', 'perez', 'bottas',
 ];
-const driverMedia = new Map(snapshot.flatMap(team => [...team.drivers]).map((driver, index) => [driverIds[index], driver.id]));
-const teamAliases = new Map([['red_bull', 'redbullracing'], ['rb', 'racingbulls'], ['haas', 'haasf1team'], ['aston_martin', 'astonmartin']]);
+export const driverMedia = new Map(snapshot.flatMap(team => [...team.drivers]).map((driver, index) => [driverIds[index], driver.id]));
+export const teamAliases = new Map([['red_bull', 'redbullracing'], ['rb', 'racingbulls'], ['haas', 'haasf1team'], ['aston_martin', 'astonmartin']]);
 const teamOrder = snapshot.map(team => String(team.id));
 const dateOptions = { timeZone: 'Asia/Bangkok', calendar: 'gregory' } as const;
 const dateFormat = new Intl.DateTimeFormat('th-TH', { ...dateOptions, day: 'numeric', month: 'short', year: 'numeric' });

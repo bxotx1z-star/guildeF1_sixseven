@@ -1,5 +1,7 @@
+import { TopThree } from './(data)/_dashboard/ranking';
 import { RaceHero } from './race-hero';
-import Image from 'next/image';
+import { Media } from './media';
+import { RestoreAnchor } from './anchor';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Suspense } from 'react';
@@ -19,14 +21,12 @@ export default function Home(props: HomeProps) {
 function HomeLoading() {
   return <>
     <SiteHeader page="roster" skipTo="#drivers" skipLabel={skipLabel} />
-    <main className="shell driver-section" id="drivers" tabIndex={-1}>
+    <main className="shell driver-section" tabIndex={-1}>
       <h1>นักขับและทีม F1</h1>
       <p role="status">กำลังโหลดผลการแข่งขัน…</p>
       <section className="card-grid driver-grid roster-skeleton" aria-busy="true" aria-hidden="true" inert>
         {[0, 1, 2, 3].map(index => <article className="card driver-card" key={index}><h2 /><p /></article>)}
       </section>
-      <section id="teams" tabIndex={-1} />
-      <section id="race-results" tabIndex={-1} />
     </main>
   </>;
 }
@@ -61,6 +61,21 @@ async function HomeContent({ searchParams }: HomeProps) {
     <>
       <SiteHeader page="roster" skipTo="#drivers" skipLabel={skipLabel} />
 
+      <RestoreAnchor />
+      <div className="shell intro">
+        <div><h1>F1 <span>Guide</span></h1>
+          <p>คู่มือฟอร์มูลาวันภาษาไทย ตั้งแต่กติกาบนกริดไปจนถึงเทคโนโลยีในรถแข่ง</p>
+        </div>
+        <div className="actions">
+          <a href="/basics">เริ่มดู F1</a><a href="/basics/steering-wheel">สำรวจพวงมาลัย W11 ↗</a>
+        </div>
+      </div>
+      <nav className="shell data-links" aria-label="ข้อมูลฤดูกาล">
+        <a href={'/race-center?season='+season}>ปฏิทินและผลแข่ง</a>
+        <a href={'/standings?season='+season}>คะแนนชิงแชมป์</a>
+        <a href={'/drivers?season='+season}>ค้นหานักขับ</a>
+        <a href={'/teams?season='+season}>ข้อมูลทีม</a>
+      </nav>
       {overview && <RaceHero calendar={overview.calendar ?? []} latest={race} initialTime={Date.now()} snapshot={snapshot} />}
 
       {race && <a className="race-strip" href="#race-results">
@@ -77,7 +92,7 @@ async function HomeContent({ searchParams }: HomeProps) {
         <section className="driver-section" id="drivers" aria-labelledby="drivers-title" tabIndex={-1}>
           <div className="section-heading">
             <div>
-              <h1 id="drivers-title">นักขับ F1 {season}</h1>
+              <h2 id="drivers-title">นักขับ F1 {season}</h2>
               {race && <p>รายชื่อจากผล {raceName}</p>}
               {hasResult && <p><a href="https://github.com/jolpica/jolpica-f1">แหล่งข้อมูล Jolpica F1</a> · ดึงข้อมูลเมื่อ <time dateTime={new Date(overview.fetchedAt).toISOString()}>{formatUpdatedAt(overview.fetchedAt)}</time></p>}
               {snapshot && <p><a href={QatarResult}>แหล่งข้อมูล Formula 1</a></p>}
@@ -87,26 +102,19 @@ async function HomeContent({ searchParams }: HomeProps) {
             <ShimmerLink className="section-link" href="#teams">ดูทีมทั้งหมด <Arrow direction="down" /></ShimmerLink>
           </div>
           <div className="card-grid driver-grid">
-            {teams.flatMap((team, teamIndex) => team.drivers.map((driver) => (
+            {teams.flatMap(team => team.drivers.map((driver) => (
               <article className="card driver-card" data-team={team.id} key={driver.id}>
-                {driver.assetId && portraits.has(driver.assetId + '.webp') && <Image
-                  className="driver-image"
-                  src={`/drivers/${driver.assetId}.webp`}
-                  sizes="(max-width: 359px) 55vw, (max-width: 1024px) 28vw, 15vw"
-                  fill
-                  loading={teamIndex < 2 ? 'eager' : 'lazy'}
-                  alt=""
-                />}
-                <h2 className="driver-name" lang="en">
+                {driver.assetId && <Media driver={driver.assetId} team={team.id} local={portraits.has(driver.assetId + '.webp')} alt={driver.givenName + ' ' + driver.familyName} />}
+                <h3 className="driver-name" lang="en">
                   <span>{driver.givenName}</span>
                   {driver.familyName}
-                </h2>
+                </h3>
                 <a className="driver-team" href={`#${team.id}`} lang="en">{team.name}</a>
                 {driver.number !== null && <p className="driver-number"><span className="visually-hidden">หมายเลขรถ </span>{driver.number}</p>}
               </article>
             )))}
             {roster.unaffiliated.map(driver => <article className="card driver-card" key={driver.id}>
-              <h2 className="driver-name" lang="en"><span>{driver.givenName}</span>{driver.familyName}</h2>
+              <h3 className="driver-name" lang="en"><span>{driver.givenName}</span>{driver.familyName}</h3>
               <p className="driver-team">ทีมไม่ระบุ</p>
               {driver.number !== null && <p className="driver-number"><span className="visually-hidden">หมายเลขรถ </span>{driver.number}</p>}
             </article>)}
@@ -124,13 +132,7 @@ async function HomeContent({ searchParams }: HomeProps) {
           <div className="card-grid team-grid">
             {teams.map((team) => (
               <article className="card team-card" id={team.id} data-team={team.id} key={team.id} tabIndex={-1}>
-                {team.assetId && cars.has(team.assetId + '.webp') && <Image
-                  className="car-image"
-                  src={`/cars/${team.assetId}.webp`}
-                  sizes="(max-width: 660px) 92vw, (max-width: 1700px) 46vw, 765px"
-                  fill
-                  alt={`รถแข่งของทีม ${team.name}`}
-                />}
+                {team.assetId && <Media team={team.assetId} local={cars.has(team.assetId + '.webp')} alt={team.name} />}
                 <h3 lang="en">{team.name}</h3>
                 <ul className="team-drivers" lang="en">
                   {team.drivers.map((driver) => (
@@ -150,28 +152,37 @@ async function HomeContent({ searchParams }: HomeProps) {
             </div>
           </div>
           {hasResult ? (
-            <div className="race-results-scroll" role="region" aria-labelledby="race-results-title" tabIndex={0}>
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">อันดับ</th><th scope="col">นักขับ</th><th scope="col">ทีม</th><th scope="col">สถานะ</th><th scope="col">คะแนน</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {overview.results.map((result, index) => (
-                    <tr key={result.id + '-' + index}>
-                      <td>{result.positionText ?? '–'}</td>
-                      <th scope="row" lang="en">{result.givenName} {result.familyName}</th>
-                      <td lang="en">{result.team?.name ?? '–'}</td>
-                      <td lang="en">{result.status ?? '–'}</td>
-                      <td>{result.points ?? '–'}</td>
+            <>
+              <p className="scroll-hint">เลื่อนตารางแนวนอนเพื่อดูสถานะและคะแนน</p>
+              <div className="race-results-scroll" role="region" aria-labelledby="race-results-title" tabIndex={0}>
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">อันดับ</th><th scope="col">นักขับ</th><th scope="col">ทีม</th><th scope="col">สถานะ</th><th scope="col">คะแนน</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : <p role="status">{snapshot ? 'มีเฉพาะรายชื่อนักขับและทีมจากข้อมูลที่เก็บไว้ ตารางผลยังโหลดไม่ได้' : message}</p>}
+                  </thead>
+                  <tbody>
+                    {overview.results.map((result, index) => (
+                      <tr key={result.id + '-' + index}>
+                        <td>{result.positionText ?? '–'}</td>
+                        <th scope="row" lang="en">{result.givenName} {result.familyName}</th>
+                        <td lang="en">{result.team?.name ?? '–'}</td>
+                        <td lang="en">{result.status ?? '–'}</td>
+                        <td>{result.points ?? '–'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : <>
+            <p role="status">{snapshot ? 'มีเฉพาะรายชื่อนักขับและทีมจากข้อมูลที่เก็บไว้ ตารางผลยังโหลดไม่ได้' : message}</p>
+            {overview?.status === 'error' && <RefreshData />}
+          </>}
         </section>
+        {selected !== null && <Suspense fallback={<p role="status">กำลังโหลดคะแนน…</p>}>
+          <TopThree year={season}/>
+        </Suspense>}
       </main>
 
       <footer className="site-footer">

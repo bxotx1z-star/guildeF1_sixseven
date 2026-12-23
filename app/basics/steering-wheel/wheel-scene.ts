@@ -1,9 +1,10 @@
 ﻿import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { makeWheelDiagram } from './wheel-diagram';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { wheelControls, type WheelControl } from './controls';
 
 export type WheelScene = {
+  schematic: boolean;
   follow: (horizontal: number, vertical: number) => void;
   pauseFollow: () => void;
   rotate: (horizontal: number, vertical: number) => void;
@@ -27,7 +28,7 @@ function disposeModel(model: THREE.Object3D) {
 
   const bitmaps = new Set<ImageBitmap>();
   textures.forEach(texture => {
-    if (texture.image instanceof ImageBitmap) bitmaps.add(texture.image);
+    if (typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap) bitmaps.add(texture.image);
     texture.dispose();
   });
   bitmaps.forEach(bitmap => bitmap.close());
@@ -75,13 +76,23 @@ function makeDisplay() {
   return new THREE.Mesh(new THREE.PlaneGeometry(2.66, 1.45), material);
 }
 
-export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElement, signal: AbortSignal): Promise<WheelScene | null> {
+export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElement, signal: AbortSignal, hasModel: boolean): Promise<WheelScene | null> {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!context || signal.aborted) return null;
 
-  const response = await fetch('/models/f1_steering_wheel_w11.glb', { signal });
-  if (!response.ok) throw new Error('Could not load the steering wheel');
-  const { scene: model } = await new GLTFLoader().parseAsync(await response.arrayBuffer(), '');
+  let original: THREE.Group | undefined;
+  if (hasModel) {
+    try {
+      const response = await fetch('/models/f1_steering_wheel_w11.glb', { signal });
+      if (response.ok) {
+        const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+        original = (await new GLTFLoader().parseAsync(await response.arrayBuffer(), '')).scene;
+      }
+    } catch {
+      if (signal.aborted) return null;
+    }
+  }
+  const model = original ?? makeWheelDiagram();
   if (signal.aborted) {
     disposeModel(model);
     return null;
@@ -110,12 +121,14 @@ export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElemen
   scene.add(key);
 
   const oriented = new THREE.Group();
-  oriented.rotation.x = Math.PI / 2;
+  if (original) oriented.rotation.x = Math.PI / 2;
   oriented.add(model);
-  const bounds = new THREE.Box3().setFromObject(oriented, true);
-  const scale = 8 / bounds.getSize(new THREE.Vector3()).x;
-  oriented.position.copy(bounds.getCenter(new THREE.Vector3())).multiplyScalar(-scale);
-  oriented.scale.setScalar(scale);
+  if (original) {
+    const bounds = new THREE.Box3().setFromObject(oriented, true);
+    const scale = 8 / bounds.getSize(new THREE.Vector3()).x;
+    oriented.position.copy(bounds.getCenter(new THREE.Vector3())).multiplyScalar(-scale);
+    oriented.scale.setScalar(scale);
+  }
 
   const wheel = new THREE.Group();
   wheel.add(oriented);
@@ -217,6 +230,7 @@ export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElemen
   resize();
 
   return {
+    schematic: !original,
     follow(horizontal, vertical) {
       if (reducedMotion.matches) return;
       targetTilt.set(THREE.MathUtils.clamp(vertical, -1, 1) * 0.12, THREE.MathUtils.clamp(horizontal, -1, 1) * 0.19);
