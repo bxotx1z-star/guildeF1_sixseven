@@ -4,12 +4,12 @@
 :root {
   --guide-panel: #141419;
   --guide-raised: #202027;
-  --guide-car-field: #101a33;
-  --guide-car-accent: #172849;
-  --guide-accent-hover: #ff6964;
+  --guide-car-field: #36353e;
+  --guide-car-accent: #46454e;
+  --guide-accent-hover: #dcdbe0;
   --flag-green: #37a973;
   --flag-yellow: #f3c145;
-  --flag-red: var(--signal);
+  --flag-red: #ff4b45;
   --flag-blue: #5798ef;
   --flag-finish-dark: #202027;
   --flag-finish-light: #eeeaf2;
@@ -48,7 +48,9 @@
   padding: clamp(var(--space-5), 4vi, var(--space-16));
   min-height: clamp(22rem, 31vi, 30rem);
   border-radius: var(--radius);
-  background: linear-gradient(110deg, var(--guide-panel) 32%, var(--guide-car-field));
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px);
 }
 
 .basics-hero-copy p {

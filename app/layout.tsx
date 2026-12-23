@@ -1,3 +1,4 @@
+import { AnimationProvider } from './animations';
 import type { Metadata } from 'next';
 import '@fontsource/kanit/thai-400.css';
 import '@fontsource/kanit/thai-500.css';
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="th">
-      <body>{children}</body>
+      <body><AnimationProvider>{children}</AnimationProvider></body>
     </html>
   );
 }

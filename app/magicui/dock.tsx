@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { motion, useMotionValue, useSpring, useTransform, type MotionValue } from 'motion/react';
+import { AnimationContext } from '../animations';
+import { useContext, useRef, useEffect, useState } from 'react';
 import styles from './dock.module.css';
 
 const items = [
@@ -11,8 +13,10 @@ const items = [
   ['race-results', 'ผลแข่ง', 'M4 22V4c6-5 10 5 17 0v11c-7 5-11-5-17 0'],
 ] as const;
 
-// CSS adaptation of https://magicui.design/docs/components/dock
+// Adapted from of https://magicui.design/docs/components/dock
 export function Dock({ roster }: { roster: boolean }) {
+  const { enabled } = useContext(AnimationContext);
+  const pointer = useMotionValue(-1000);
   const [active, setActive] = useState<string>('top');
   useEffect(() => {
     if (!roster) return;
@@ -30,33 +34,46 @@ export function Dock({ roster }: { roster: boolean }) {
     };
   }, [roster]);
 
-  function magnify(nav: HTMLElement, x?: number) {
-    for (const link of nav.querySelectorAll('a')) {
-      const rect = link.getBoundingClientRect();
-      const distance = x == null ? Infinity : Math.abs(x - rect.left - rect.width / 2);
-      const weight = Math.max(0, 1 - distance / (rect.width * 1.85));
-      link.style.setProperty('--lift', String(weight));
-    }
-  }
-
   return (
-    <nav aria-label="เมนูหลัก" className={styles.dock}
-      onPointerMove={e => magnify(e.currentTarget, e.clientX)}
-      onPointerDown={e => magnify(e.currentTarget, e.clientX)}
-      onPointerLeave={e => magnify(e.currentTarget)}
-      onPointerCancel={e => magnify(e.currentTarget)}
-      onPointerUp={e => { if (e.pointerType === 'touch') magnify(e.currentTarget); }}>
-      {items.map(([id, label, path]) => (
-        <a key={id} href={id === 'basics' ? '/basics' : (roster ? '#' : '/#') + id}
-          aria-current={(roster ? active : 'basics') === id ? 'location' : undefined}
-          aria-label={id === 'race-results' ? 'ผลการแข่งขัน' : label}>
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d={path} />
-          </svg>
-          {label}
-        </a>
-      ))}
+    <nav aria-label="เมนูหลัก" className={styles.dock} data-motion={enabled || undefined}
+      onPointerMove={e => pointer.set(e.clientX)}
+      onPointerDown={e => pointer.set(e.clientX)}
+      onPointerLeave={() => pointer.set(-1000)}
+      onPointerCancel={() => pointer.set(-1000)}
+      onPointerUp={e => { if (e.pointerType === 'touch') pointer.set(-1000); }}>
+      {items.map(item => <DockIcon key={item[0]} item={item} pointer={pointer}
+        current={(roster ? active : 'basics') === item[0]}
+        href={item[0] === 'basics' ? '/basics' : (roster ? '#' : '/#') + item[0]} />)}
     </nav>
   );
+}
+
+function DockIcon({ item, pointer, current, href }: {
+  item: typeof items[number]; pointer: MotionValue<number>; current: boolean; href: string;
+}) {
+  const { enabled } = useContext(AnimationContext);
+  const link = useRef<HTMLAnchorElement>(null);
+  const focus = useMotionValue(0);
+  const proximity = useTransform(() => {
+    const x = pointer.get();
+    const rect = link.current?.getBoundingClientRect();
+    const distance = rect ? Math.abs(x - rect.left - rect.width / 2) : Infinity;
+    return Math.max(focus.get(), 1 - distance / 145);
+  });
+  const lift = useSpring(proximity, { stiffness: 360, damping: 21, mass: 0.65 });
+  const spacing = useTransform(lift, [0, 1], ['0px', '12px']);
+  const scale = useTransform(lift, [0, 1], [1, 1.9]);
+  const y = useTransform(lift, [0, 1], [0, -16]);
+  const [id, label, path] = item;
+  return <motion.a ref={link} href={href} style={{ marginInline: enabled ? spacing : 0 }}
+    onFocus={e => focus.set(e.currentTarget.matches(':focus-visible') ? 1 : 0)}
+    onBlur={() => focus.set(0)} aria-current={current ? 'location' : undefined}
+    aria-label={id === 'race-results' ? 'ผลการแข่งขัน' : label}>
+    <motion.svg style={{ scale: enabled ? scale : 1, y: enabled ? y : 0 }}
+      aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={path} />
+    </motion.svg>
+    {label}
+  </motion.a>;
 }

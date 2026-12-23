@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { AnimationContext } from './animations';
+import { useContext, useEffect, useRef, useState } from 'react';
 import createGlobe from 'cobe';
 import type { Race } from './_f1/jolpica';
 import { formatRaceDate } from './_f1/home-data';
@@ -8,6 +9,7 @@ import { ShimmerLink } from './magicui/shimmer-link';
 import styles from './race-hero.module.css';
 
 function Globe({ lat, lon }: { lat: number; lon: number }) {
+  const { enabled } = useContext(AnimationContext);
   const host = useRef<HTMLDivElement>(null);
   const zoom = useRef<(factor: number) => void>(() => {});
   useEffect(() => {
@@ -17,37 +19,52 @@ function Globe({ lat, lon }: { lat: number; lon: number }) {
     root.append(canvas);
     const target = -Math.PI / 2 - lon * Math.PI / 180;
     const tilt = lat * Math.PI / 180;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = !enabled;
     let phi = target - (reduced ? 0 : 2.4);
     let theta = tilt;
     const globe = createGlobe(canvas, {
       width: 420, height: 420, devicePixelRatio: Math.min(devicePixelRatio, 2),
-      phi, theta, dark: 1, diffuse: 1.4, mapSamples: 24000, mapBrightness: 5,
+      phi, theta, dark: 0.65, diffuse: 1.8, mapSamples: 32000, mapBrightness: 4,
       baseColor: [0.39, 0.41, 0.47], glowColor: [0.22, 0.23, 0.29],
       markerColor: [1, 0.06, 0.035], markers: [{ location: [lat, lon], size: 0.065 }],
     });
-    let scale = reduced ? 1 : 0.62;
+    // COBE's sphere spans 80% of the canvas at unit scale.
+    const min = 0.65, max = 1.2;
+    let scale = reduced ? 1 : min;
     let desired = 1;
     let zoomFrame = 0;
     function animateZoom() {
       const done = reduced || Math.abs(desired - scale) < 0.002;
-      scale = done ? desired : scale + (desired - scale) * 0.12;
+      scale = done ? desired : scale + (desired - scale) * 0.065;
       globe.update({ scale, markers: [{ location: [lat, lon], size: 0.065 / scale }] });
       root.dataset.zoom = scale.toFixed(2);
       if (!done) zoomFrame = requestAnimationFrame(animateZoom);
     }
     zoom.current = factor => {
-      desired = factor === 0 ? 1 : Math.max(1, Math.min(4, desired * factor));
+      desired = factor === 0 ? 1 : Math.max(min, Math.min(max, desired * factor));
       cancelAnimationFrame(zoomFrame);
       animateZoom();
     };
     canvas.onwheel = event => {
-      if (event.ctrlKey || (desired === 1 && event.deltaY > 0) || (desired === 4 && event.deltaY < 0)) return;
+      if (event.ctrlKey || (desired === min && event.deltaY > 0) || (desired === max && event.deltaY < 0)) return;
       event.preventDefault();
-      zoom.current(Math.exp(-event.deltaY * (event.deltaMode ? 0.08 : 0.002)));
+      zoom.current(Math.exp(-event.deltaY * (event.deltaMode ? 0.03 : 0.001)));
     };
     animateZoom();
     let frame = 0;
+    let idleStart = 0;
+    let last = 0;
+    function drift(time: number) {
+      frame = requestAnimationFrame(drift);
+      if (time - last < 33) return;
+      last = time;
+      const t = (time - idleStart) / 1000;
+      phi = target + Math.sin(t * 0.65) * 0.2;
+      theta = tilt + Math.sin(t * 0.9) * 0.055;
+      globe.update({ phi, theta, markers: [{
+        location: [lat, lon], size: (0.065 + 0.017 * Math.sin(t * 4)) / scale,
+      }] });
+    }
     function center() {
       const delta = Math.atan2(Math.sin(target - phi), Math.cos(target - phi));
       const done = reduced || Math.abs(delta) + Math.abs(tilt - theta) < 0.001;
@@ -55,9 +72,19 @@ function Globe({ lat, lon }: { lat: number; lon: number }) {
       theta = done ? tilt : theta + (tilt - theta) * 0.05;
       globe.update({ phi, theta });
       if (!done) frame = requestAnimationFrame(center);
-      else root.dataset.centered = 'true';
+      else {
+        root.dataset.centered = 'true';
+        if (enabled) {
+          idleStart = performance.now();
+          frame = requestAnimationFrame(drift);
+        }
+      }
     }
-    center();
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry.isIntersecting) center();
+    });
+    observer.observe(root);
     const pointers = new Map<number, PointerEvent>();
     function distance() {
       const [a, b] = pointers.values();
@@ -87,17 +114,18 @@ function Globe({ lat, lon }: { lat: number; lon: number }) {
       canvas.onlostpointercapture = null;
       cancelAnimationFrame(frame);
       cancelAnimationFrame(zoomFrame);
+      observer.disconnect();
       globe.destroy();
       root.replaceChildren();
       delete root.dataset.centered;
     };
-  }, [lat, lon]);
+  }, [lat, lon, enabled]);
   return <div className={styles.viewport}>
     <div ref={host} className={styles.globe} aria-hidden="true" />
     <div className={styles.controls}>
-      <button type="button" aria-label="ซูมออก" onClick={() => zoom.current(0.75)}>−</button>
+      <button type="button" aria-label="ซูมออก" onClick={() => zoom.current(1 / 1.1)}>−</button>
       <button type="button" onClick={() => zoom.current(0)}>รีเซ็ต</button>
-      <button type="button" aria-label="ซูมเข้า" onClick={() => zoom.current(4 / 3)}>+</button>
+      <button type="button" aria-label="ซูมเข้า" onClick={() => zoom.current(1.1)}>+</button>
     </div>
   </div>;
 }

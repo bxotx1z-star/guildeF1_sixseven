@@ -1,8 +1,3 @@
-/* Hallmark · v2.0.0 · theme: custom, from the supplied reference · genre: editorial · shape: index-first · hero: banner · nav: masthead · footer: source line · palette posture: full-palette · signature: paired portraits and team liveries */
-/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: restraint, kept the reference's two grids and used its white strip for a single race link */
-/* Hallmark · dismissed 40 · Chrome contrast samples at the actual text positions passed at 1280px and 390px. The gradient scan included the bright stops away from the text. */
-/* Hallmark · finish-review: in-thread · resolved mobile card overflow and portrait overlap */
-
 @import './tokens.css';
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -53,7 +48,16 @@ h1, h2, h3 { min-width: 0; overflow-wrap: break-word; }
 
 .skip-link:focus { transform: none; }
 
-.site-header { background: var(--header); }
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(134deg, transparent 32%, #eee7f918 40%, #fff4 43%, #fff1 46%, #fff5 50%, transparent 56%);
+  mask-image: radial-gradient(ellipse 42% 66% at 70% 0%, black, transparent);
+  filter: blur(18px);
+}
 
 .masthead {
   min-height: clamp(4.25rem, 6.1vi, 6.5rem);
@@ -88,14 +92,21 @@ body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 
 .race-strip {
   display: block;
-  background: var(--paper);
-  color: var(--paper-ink);
+  margin-top: 1.25rem;
+  color: var(--ink);
+  --paper-muted: var(--muted);
+  --signal-ink: var(--ink);
+  --paper-edge: var(--edge);
   text-decoration: none;
 }
 
 .race-strip:focus-visible { outline-offset: -4px; outline-color: var(--signal-ink); }
 
 .race-strip-inner {
+  background: #ffffff0e;
+  border-radius: var(--radius);
+  border: 1px solid var(--edge);
+  padding-inline: var(--space-4);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -185,9 +196,10 @@ body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
   overflow: clip;
   width: 100%;
   min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--team-high), var(--team-low) 50%);
+  border: 1px solid var(--edge);
+  box-shadow: var(--glass-shadow);
   border-radius: var(--radius);
-  background: linear-gradient(105deg, var(--team-low) 20%, var(--team-high));
+  background: radial-gradient(ellipse at 85% 45%, color-mix(in srgb, var(--team-high) 32%, transparent), transparent 75%), var(--glass);
   color: var(--card-ink);
   padding: var(--card-padding);
   --card-padding: clamp(var(--space-3), 1.4vi, var(--space-6));
@@ -339,3 +351,5 @@ body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 }
 
 .arrow-left { transform: rotate(180deg); }
+
+.motion-toggle { background: #ffffff10; color: var(--ink); cursor: pointer; font: inherit; font-size: .875rem; white-space: nowrap; }

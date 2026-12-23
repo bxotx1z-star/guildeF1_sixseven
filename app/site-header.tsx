@@ -1,3 +1,4 @@
+import { AnimationToggle } from './animations';
 import { Dock } from './magicui/dock';
 import Link from 'next/link';
 
@@ -21,6 +22,7 @@ export function SiteHeader({ page, skipTo, skipLabel }: { page: 'roster' | 'basi
             <span className="wordmark-stripes" aria-hidden="true" />
             F1 <span>Guide</span>
           </Link>
+          <AnimationToggle />
         </div>
       </header>
       <Dock roster={page === 'roster'} />
