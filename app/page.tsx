@@ -75,6 +75,7 @@ async function HomeContent({ searchParams }: HomeProps) {
         <a href={'/standings?season='+season}>คะแนนชิงแชมป์</a>
         <a href={'/drivers?season='+season}>ค้นหานักขับ</a>
         <a href={'/teams?season='+season}>ข้อมูลทีม</a>
+        <a href="/technology">เทคโนโลยี F1</a>
       </nav>
       {overview && <RaceHero calendar={overview.calendar ?? []} latest={race} initialTime={Date.now()} snapshot={snapshot} />}
 

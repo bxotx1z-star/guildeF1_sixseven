@@ -5,6 +5,11 @@ import { wheelControls, type WheelControl } from './controls';
 
 export type WheelScene = {
   schematic: boolean;
+  preset: (angle: number) => void;
+  zoom: (factor: number) => void;
+  motion: (enabled: boolean, spin: boolean) => void;
+  quality: (level: string) => void;
+  telemetry: (gear: number, rpm: number) => void;
   follow: (horizontal: number, vertical: number) => void;
   pauseFollow: () => void;
   rotate: (horizontal: number, vertical: number) => void;
@@ -39,6 +44,8 @@ function makeDisplay() {
   canvas.width = 768;
   canvas.height = 420;
   const ctx = canvas.getContext('2d')!;
+  function paint(gear: number, rpm: number) {
+  ctx.clearRect(0,0,768,420);
   ctx.fillStyle = '#090f1a';
   ctx.beginPath();
   ctx.roundRect(0, 0, 768, 420, 19);
@@ -57,9 +64,9 @@ function makeDisplay() {
 
   ctx.fillStyle = '#f0f5fa';
   ctx.font = '700 198px sans-serif';
-  ctx.fillText('7', 328, 278);
+  ctx.fillText(String(gear), 328, 278);
   ctx.font = '700 66px sans-serif';
-  ctx.fillText('298', 61, 244);
+  ctx.fillText(String(gear * 32), 61, 244);
   ctx.fillStyle = '#35d9b3';
   ctx.font = '700 54px sans-serif';
   ctx.fillText('−0.428', 501, 237);
@@ -67,26 +74,31 @@ function makeDisplay() {
   ctx.font = '600 26px sans-serif';
   ctx.fillText('KM/H', 67, 279);
   ctx.fillText('ERS 69%', 47, 370);
-  ctx.fillText('STRAT 2', 313, 370);
+  ctx.fillText('RPM ' + rpm, 313, 370);
   ctx.fillText('BB 55.5%', 585, 370);
 
+  }
+  paint(3, 6000);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false });
-  return new THREE.Mesh(new THREE.PlaneGeometry(2.66, 1.45), material);
+  return { mesh: new THREE.Mesh(new THREE.PlaneGeometry(2.66, 1.45), material), paint(gear: number, rpm: number) {
+    paint(gear,rpm);
+    texture.needsUpdate = true;
+  } };
 }
 
-export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElement, signal: AbortSignal, hasModel: boolean): Promise<WheelScene | null> {
+export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElement, signal: AbortSignal, modelUrl?: string): Promise<WheelScene | null> {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!context || signal.aborted) return null;
 
   let original: THREE.Group | undefined;
-  if (hasModel) {
+  if (modelUrl) {
     try {
-      const response = await fetch('/models/f1_steering_wheel_w11.glb', { signal });
+      const response = await fetch(modelUrl, { signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]) });
       if (response.ok) {
         const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-        original = (await new GLTFLoader().parseAsync(await response.arrayBuffer(), '')).scene;
+        original = (await new GLTFLoader().parseAsync(await response.arrayBuffer(), '/models/')).scene;
       }
     } catch {
       if (signal.aborted) return null;
@@ -147,7 +159,8 @@ export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElemen
       target: stage.querySelector<HTMLButtonElement>('[data-control="' + control.id + '"]'),
     };
   });
-  const display = makeDisplay();
+  const lcd = makeDisplay();
+  const display = lcd.mesh;
   const screen = anchors.find(anchor => anchor.control.id === 'screen');
   if (screen) {
     display.position.copy(screen.point);
@@ -160,13 +173,21 @@ export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElemen
   const manualTilt = new THREE.Vector2();
   const pointerTilt = new THREE.Vector2();
   const targetTilt = new THREE.Vector2();
+  scene.add(new THREE.HemisphereLight(0xecf1ff,0x40404b,1));
+  let animate = false, spin = false, visible = true;
+  let desiredZoom = 1;
+  const angles = new THREE.Vector2();
+  const used: [number,number][] = [];
+  const highlight = new THREE.Mesh(new THREE.RingGeometry(.19,.23,32), new THREE.MeshBasicMaterial({color:0xff493f, side:THREE.DoubleSide, depthTest:false}));
+  highlight.visible = false;
+  wheel.add(highlight);
   let active: WheelControl['id'] | null = null;
   let frame: number | null = null;
   let previousFrame = 0;
 
   function draw(time: number) {
     frame = null;
-    if (context?.isContextLost()) {
+    if (!visible || document.hidden || context?.isContextLost()) {
       previousFrame = 0;
       return;
     }
@@ -181,13 +202,27 @@ export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElemen
       previousFrame = 0;
     }
 
-    wheel.rotation.x = THREE.MathUtils.clamp(manualTilt.x + pointerTilt.x, -0.33, 0.33);
-    wheel.rotation.y = THREE.MathUtils.clamp(manualTilt.y + pointerTilt.y, -0.58, 0.58);
+    if (spin && animate) manualTilt.y += .008;
+    const goal = manualTilt.clone().add(pointerTilt);
+    angles.lerp(goal, animate ? .17 : 1);
+    camera.zoom += (desiredZoom-camera.zoom)*(animate ? .17 : 1);
+    camera.updateProjectionMatrix();
+    wheel.rotation.set(angles.x, angles.y, 0);
+    if (animate && (spin || angles.distanceTo(goal)>.001 || Math.abs(desiredZoom-camera.zoom)>.001)) scheduleDraw();
+    const selected = anchors.find(a=>a.control.id===active);
+    highlight.visible = Boolean(selected && Math.cos(angles.y)>.12);
+    if (selected) highlight.position.copy(selected.point).add(new THREE.Vector3(0,0,.05));
+    used.length=0;
     renderer.render(scene, camera);
-    for (const anchor of anchors) {
+    for (const anchor of [...anchors].sort((a,b)=>Number(b.control.id===active)-Number(a.control.id===active))) {
       const point = wheel.localToWorld(projected.copy(anchor.point)).project(camera);
       const x = (point.x + 1) * 50;
       const y = (1 - point.y) * 50;
+      const px=x*stage.clientWidth/100, py=y*stage.clientHeight/100;
+      const show=Math.cos(angles.y)>.22 && px>=22 && py>=22 && px<=stage.clientWidth-22 && py<=stage.clientHeight-22 &&
+        !used.some(([a,b])=>Math.abs(a-px)<44 && Math.abs(b-py)<44);
+      if(anchor.target) anchor.target.hidden=!show;
+      if(show) used.push([px,py]);
       anchor.target?.style.setProperty('--hotspot-x', x + '%');
       anchor.target?.style.setProperty('--hotspot-y', y + '%');
       if (active === anchor.control.id && view) {
@@ -227,10 +262,31 @@ export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElemen
   const observer = new ResizeObserver(resize);
   observer.observe(stage);
   reducedMotion.addEventListener('change', updateMotionPreference);
+  const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)scheduleDraw()});
+  intersection.observe(stage);
+  document.addEventListener('visibilitychange',scheduleDraw);
   resize();
 
   return {
     schematic: !original,
+    preset(angle) { manualTilt.set(0,angle); pointerTilt.set(0,0);targetTilt.set(0,0);scheduleDraw(); },
+    zoom(factor) {desiredZoom=THREE.MathUtils.clamp(desiredZoom*factor,.75,2);scheduleDraw();},
+    motion(enabled, rotating) {animate=enabled;spin=rotating;scheduleDraw();},
+    quality(level) {
+      const cap=({low:1,medium:1.4,high:2,auto:stage.clientWidth<600?1.25:1.75})[level] ?? 1.5;
+      renderer.setPixelRatio(Math.min(devicePixelRatio,cap));
+      resize();
+    },
+    telemetry(gear,rpm) {
+      lcd.paint(gear,rpm);
+      model.traverse(part=>{
+        if(part instanceof THREE.Mesh && typeof part.userData.shiftIndex==='number') {
+          part.material.emissive.copy(part.material.color);
+          part.material.emissiveIntensity=part.userData.shiftIndex < Math.floor(rpm/800)? .65:0;
+        }
+      });
+      scheduleDraw();
+    },
     follow(horizontal, vertical) {
       if (reducedMotion.matches) return;
       targetTilt.set(THREE.MathUtils.clamp(vertical, -1, 1) * 0.12, THREE.MathUtils.clamp(horizontal, -1, 1) * 0.19);
@@ -240,11 +296,12 @@ export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElemen
       targetTilt.copy(pointerTilt);
     },
     rotate(horizontal, vertical) {
-      manualTilt.y = THREE.MathUtils.clamp(manualTilt.y + horizontal * 0.008, -0.58, 0.58);
-      manualTilt.x = THREE.MathUtils.clamp(manualTilt.x + vertical * 0.008, -0.33, 0.33);
+      manualTilt.y = manualTilt.y + horizontal * 0.008;
+      manualTilt.x = THREE.MathUtils.clamp(manualTilt.x + vertical * 0.008, -1.35, 1.35);
       scheduleDraw();
     },
     reset() {
+      desiredZoom=1;
       manualTilt.set(0, 0);
       targetTilt.set(0, 0);
       pointerTilt.set(0, 0);
@@ -256,6 +313,9 @@ export async function mountWheel(stage: HTMLDivElement, canvas: HTMLCanvasElemen
     },
     dispose() {
       observer.disconnect();
+      intersection.disconnect();
+      document.removeEventListener('visibilitychange',scheduleDraw);
+      disposeModel(highlight);
       reducedMotion.removeEventListener('change', updateMotionPreference);
       if (frame !== null) cancelAnimationFrame(frame);
       disposeModel(model);

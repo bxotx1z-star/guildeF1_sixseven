@@ -7,6 +7,7 @@ import { AnimationToggle } from './animations';
 const pages = [
   ['/', 'หน้าแรก'], ['/basics', 'เบสิค F1'], ['/basics/steering-wheel', 'พวงมาลัย W11'],
   ['/race-center', 'สนามแข่ง'], ['/standings', 'คะแนน'], ['/drivers', 'นักขับ'], ['/teams', 'ทีม'],
+  ['/technology', 'เทคโนโลยี'], ['/technology/car', 'สำรวจรถ F1'], ['/technology/power-unit', 'ชุดขับเคลื่อน'],
   ['/#drivers', 'นักขับหน้าแรก'], ['/#teams', 'ทีมหน้าแรก'], ['/#race-results', 'ผลแข่งหน้าแรก'],
 ];
 
@@ -30,7 +31,7 @@ export function Navigation() {
     </a>;
   });
   return <>
-    <nav className="wide-menu" aria-label="ทางลัด">{links.slice(0,7)}</nav>
+    <nav className="wide-menu" aria-label="ทางลัด">{links.slice(0,8)}</nav>
     <details ref={menu} className="all-menu" onKeyDown={e => {
       if (e.key === 'Escape') { close(); menu.current?.querySelector('summary')?.focus(); }
     }} onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close(); }}>
