@@ -7,7 +7,7 @@ const topics=[
  ['Aerodynamics','เปรียบเทียบ Corner Mode และ Straight Mode','/technology/car?part=front-wing'],
  ['Braking System','ดูจานเบรก คาลิเปอร์ และการถ่ายน้ำหนัก','/technology/car?part=brake-ducts#chassis'],
  ['Suspension','ทดลองปรับการยุบตัวและมุมเลี้ยว','/technology/car?part=front-suspension#chassis'],
- ['Tyres','ทำความเข้าใจบทบาทของยางหน้าและหลัง','/technology/car?part=front-tyres'],
+ ['Tyres','ทดลองเปรียบเทียบยางและรอบเข้าพิท','/simulator/strategy'],
 ];
 export default function Page(){return <div className={s.page}><header><h1>เทคโนโลยี Formula 1</h1><p>สำรวจรถแข่งผ่านโมเดลที่หมุนและแยกชิ้นส่วนได้</p></header>
 <div className={s.cards}>{topics.map(([title,desc,href])=><a key={title} href={href}><h2>{title}</h2><p>{desc} ↗</p></a>)}</div></div>}

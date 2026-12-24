@@ -7,10 +7,10 @@
   display: flex;
   max-width: 98vw;
   padding: 6px;
-  border-radius: 24px;
+  border-radius: 999px;
   border: 1px solid #ffffff26;
   background: var(--glass);
-  backdrop-filter: blur(18px);
+
   box-shadow: var(--glass-shadow);
 }
 
@@ -21,7 +21,7 @@
   gap: 4px;
   height: 56px;
   width: clamp(52px, 16vw, 74px);
-  border-radius: 18px;
+  border-radius: 999px;
   color: var(--muted);
   font-size: 0.8125rem;
   text-decoration: none;
@@ -38,3 +38,5 @@
 .dock svg { filter: drop-shadow(0 2px 4px #0009); }
 .dock[data-motion] a[aria-current] svg { animation: bounce 440ms ease-out; }
 @keyframes bounce { 45% { translate: 0 -9px; } }
+
+@media (min-width:960px) { .dock { display:none; } }

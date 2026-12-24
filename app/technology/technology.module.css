@@ -33,3 +33,19 @@
 .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .flow span{padding:8px;border:1px solid #4c505d;border-radius:8px}
 @media(min-width:1050px){.layout{grid-template-columns:minmax(0,2.35fr) minmax(260px,1fr)}}
+
+.page {padding-block:clamp(26px,5vw,66px) 52px}
+.page h1 {font-size:clamp(2.45rem,6.3vw,6.9rem);letter-spacing:-.065em}
+.cards>a,.panel,.controls {
+ background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--glass-radius);box-shadow:var(--glass-specular)
+}
+.cards>a {min-height:142px}
+.cards>a:first-child {
+ background:radial-gradient(ellipse at 100% 0%,#861c304f,transparent 75%),var(--glass);
+}
+@media(min-width:740px){.cards>a:first-child{grid-column:span 2}}
+.stage {background:radial-gradient(ellipse at 55% 48%,#34343d,#101013 76%);border:1px solid #ffffff1a;border-radius:var(--glass-radius)}
+.controls {position:relative;z-index:1}
+.page button,.page select {border-radius:999px;background:var(--glass-control);border-color:var(--glass-border)}
+.page button[aria-pressed=true] {background:var(--glass-red);border-color:#ff7379}
+.flow span {border-color:var(--glass-border);background:var(--glass-control)}

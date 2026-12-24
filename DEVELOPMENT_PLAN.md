@@ -93,3 +93,29 @@ WebGL2 เดิมต้องใช้ GLB เสมอ ไม่มีกา�
 - ชุดทดสอบ tests/phase5-browser.cjs ใช้ Playwright จากสภาพแวดล้อมทดสอบ ตั้ง F1_PLAYWRIGHT_MODULE เป็น path ของโมดูลหากไม่ได้อยู่ใน node_modules หลัง build แล้วรัน node tests/phase5-browser.cjs ต้องมี Chromium ของ Playwright และพอร์ต 3979 ว่าง
 - รอบที่วัดจาก navigation จนโมเดลพร้อมบน SwiftShader ใช้ประมาณ 2.26 วินาที ยังไม่มีตัวเลข FPS, memory, bundle size เฉพาะหน้า ผล Hardware GPU, Firefox, WebKit หรือผลทดสอบไฟล์ GLB/GLTF จริง
 - สถานะ Phase 5 พัฒนาและทดสอบในเครื่อง รอคำสั่งก่อนเริ่ม Phase 6 การเปลี่ยนแปลง Phase 4 ยังอยู่ครบ
+
+## Phase 6 · Race Engineer & Interactive Experience
+
+- เปิด /simulator, /simulator/strategy, /circuits, /circuits/[circuitId] และ /telemetry พร้อมทางเข้าจากหน้าแรก เมนู Race Center และ Technology
+- 6A แยก engine ใน app/_engineer/strategy.ts เวลาเป็นผลรวมของ baseline, compound, อายุยาง, อุณหภูมิ, fuel load, สภาพพื้น, traffic, neutralization และ pit loss แบบ deterministic; SC และ VSC มีช่วงชะลอและตัวคูณ pit loss ต่างกัน พารามิเตอร์ทั้งหมดเป็นแบบจำลอง พร้อมกราฟเวลาต่อรอบ ยางเสื่อม เวลาสะสม จุดพิท และโจทย์สี่แบบ
+- ตรวจ FIA Sporting Section B ฉบับ 09 ข้อ B6.3.6 ใช้การเตือนเรื่องชนิดยางแห้ง ไม่ตัดสิน mandatory compound ของสนามหรือสิทธิ์จัดสรรยางแทนผู้จัด
+- 6B ใช้ปฏิทินและผลรายสนามตามฤดูกาลจาก Jolpica ใช้ Globe ของหน้าแรก รูปแบบปี 2026 มีสถิติจาก Formula 1 สำหรับ Monza และ Monaco เท่านั้น ยังไม่มี geometry ของสนามพร้อมสิทธิ์และหมายเลขโค้งที่ยืนยันแล้ว จึงใช้ตำแหน่งสนามและลิงก์แผนที่โดยไม่วาดแทร็กสมมติ
+- 6C app/_engineer/openf1.ts เรียก historical endpoints แบบ read-only จาก server เท่านั้น ตั้งแต่ 2023 ตามเงื่อนไข Community ตรวจ session จบแล้วก่อน 1 ชั่วโมงและจับคู่รหัสระดับ meeting/session/driver/lap ข้อมูลรถและตำแหน่งจำกัดที่ช่วงหนึ่งรอบต่อคน จำกัดขนาด response 1.8 MB คิวเว้น 400ms จำกัด 25 คำขอ/นาทีต่อ instance, dedup, cache สูงสุด 180 keys, timeout 6s, เคารพ Retry-After ไม่มี token หรือบริการเสียเงิน
+- เทเลเมทรีเปรียบเทียบตามวินาทีหลังเริ่มรอบ เลือก sample ใกล้ที่สุดใน 0.45s ไม่ interpolate และตัดกราฟเมื่อช่องว่างเกิน 0.8s สามารถขอตำแหน่งของรถ A แยกได้ ส่วน intervals, stints, pit และ weather ยังไม่ได้เชื่อม
+- 6D ยังไม่เปิด /race-center/replay การตรวจจริงครอบคลุมตำแหน่งหนึ่งนักขับหนึ่งรอบ ยังไม่ได้ยืนยันความครบของหลายคน เหตุการณ์ และต้นทุนคำขอสำหรับ replay เต็มเรซ ลิงก์ใน Race Center เปิดการค้นหาตามฤดูกาล ไม่มีการเดาจับคู่ Jolpica กับ OpenF1 และไม่ได้เพิ่ม deep link โปรไฟล์นักขับไปยัง session ที่ไม่ยืนยัน
+- QA lint, typecheck, build ผ่าน unit tests 31/31 รวมใหม่ 8 tests; tests/phase6-browser.cjs ตรวจ 45 คู่ของ 5 หน้าใหม่กับ 9 ขนาดจอ พร้อม smoke test 12 route ก่อนหน้า โดยใช้ HTTP fixtures และ Chromium SwiftShader รวม API 403, search, globe, compare และ playback
+- OpenF1 จริงผ่าน meetings, sessions, drivers, laps, car_data และ location กับ Singapore GP Practice 1 ปี 2023 รอบ 2 ของรถหมายเลข 1 มีตัวอย่างรถ 353 และตำแหน่ง 372 ใช้ประมาณ 2.78 วินาทีสำหรับลำดับคำขอทั้งหมด เวลาเปิด Strategy Simulator ถึงพบแผงเปรียบเทียบประมาณ 313 ms ใน Chromium ที่ใช้ fixture ไม่ใช่ benchmark production
+- ยังคงอยู่ในเครื่อง รอคำสั่งก่อน Phase 7
+
+## Phase 6.5 · Premium Liquid Glass Redesign
+
+- ใช้ขอบเขต Phase 6.5 กับเว็บปัจจุบันทั้งหมด รวม Phase 6 ใน working tree ไม่มีการแก้ Jolpica, OpenF1 หรือสูตร Simulation
+- แฟ้มแนบในรอบนี้มี brief แบบข้อความ ใช้ภาพกระจกฝ้าพื้นดำที่คุยไว้ก่อนหน้านี้ประกอบกับพาเลตใน brief ภาพ Pricing สามภาพไม่ได้อยู่ในแฟ้มแนบรอบนี้
+- app/liquid.css รวมพาเลต วัสดุ smoked glass ขอบสะท้อน เงา รัศมี และค่าการเคลื่อนไหว ใช้ CSS จำลองวัสดุ จำกัด backdrop blur ไว้ส่วน Navbar และเมนูบนจอที่เหมาะสม มีพื้นทึบรองรับเบราว์เซอร์ที่ไม่มี backdrop-filter พื้นที่ WebGL ไม่เพิ่ม blur ทับ
+- หน้าแรกจัดหัวเรื่องใหม่พร้อม Globe และชอร์ตคัต Car Explorer, W11, Race Engineer ใช้ Navbar แบบแคปซูล เมนูจัดกลุ่ม และ Motion indicator ตาม Animation Toggle ส่วน Dock คงเป็นทางลัดบนมือถือในหน้าที่มีอยู่เดิม
+- ปรับแผงข้อมูลและตัวเลือกใน Race Center, ตารางคะแนน, โปรไฟล์ และหน้า 3D คงพื้นตารางทึบและสีทีม Simulator ใช้แผงตั้งค่าแบบ sticky บนจอใหญ่และสัญลักษณ์ยางบน timeline Circuit Profile ปรับหัวเรื่องและแผงข้อมูล Telemetry ใช้แผง playback และกราฟหลายคอลัมน์ตามความกว้าง ยังไม่มี Race Replay หรือชุดแผนผังสนามใน Phase 6
+- npm run lint, npm run typecheck, npm run build ผ่าน npm test 31/31 ผ่าน Playwright Chromium เก็บ Before 68 ภาพและ After 68 ภาพ จาก 17 routes × 375, 768, 1440, 1920 px ตรวจ layout 153 คู่ต่อรอบที่ 320, 360, 375, 390, 430, 768, 1024, 1440, 1920 px ไม่พบองค์ประกอบหลักล้นแนวนอนในชุดตรวจ
+- Playwright คีย์บอร์ดเปิดเมนูด้วย Enter ปิดด้วย Escape กลับ focus ที่ปุ่มเมนู และทดสอบ Animation Toggle ผ่าน สคริปต์ Phase 5 และ Phase 6 ผ่าน รวมบริบท WebGL สูญหายและตัวเลือกเทเลเมทรี ใช้ข้อมูล fixture ในเบราว์เซอร์ทดสอบ
+- Contrast จากคู่สี token ที่วัดมี 17.46:1 สำหรับข้อความหลัก, 8.72:1 สำหรับข้อความรองบนกราไฟต์, 7.58:1 สำหรับปุ่มแดง ยังไม่ได้ทำ WCAG audit เต็มระบบหรือทดสอบ GPU และมือถือจริง
+- ค่ากลาง navigation-to-ready 195 ms ก่อน และ 231 ms หลัง จากรอบ Chromium localhost แบบ fixture อย่างละหนึ่งรอบ ใช้เทียบเชิงสังเกต ไม่ใช่คะแนน Lighthouse หรือผลวัดต้นทุน GPU
+- แกลเลอรีเทียบภาพอยู่ที่ %TEMP%/f1-liquid/comparison.html มีตัวเลือกกว้างจอสี่ระดับ สถานะรอตรวจ Visual Design ก่อน Phase 7

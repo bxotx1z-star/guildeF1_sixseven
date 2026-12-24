@@ -69,6 +69,11 @@ export default async function RaceCenter({ searchParams }: { searchParams: Query
             options={races.map((r) => [url(r.round), r.round + ' · ' + r.name])}
           />
         </div>
+        <div className="actions">
+          <a href={'/circuits/'+encodeURIComponent(selected.circuitId)+'?season='+year}>โปรไฟล์สนาม</a>
+          <a href={'/simulator/strategy?circuit='+encodeURIComponent(selected.circuitId)}>วางแผนแข่ง</a>
+          {year>=2023&&<a href={'/telemetry?season='+Math.min(year,new Date().getUTCFullYear())}>ค้นหาเทเลเมทรีย้อนหลัง</a>}
+        </div>
         <Tabs
           key={selected.round}
           title="ประเภทรอบ"

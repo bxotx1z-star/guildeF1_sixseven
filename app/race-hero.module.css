@@ -36,3 +36,27 @@
   .viewport { grid-row: 1; width: min(63vw, 250px); }
   .timer { justify-content: center; }
 }
+
+:global(.home-editorial) .hero {padding:0;min-width:0}
+:global(.home-editorial) .inner {
+ width:100%;grid-template-columns:minmax(0,1fr);gap:0;
+ padding:0;box-shadow:none;border:0;background:none;overflow:visible;
+}
+:global(.home-editorial) .inner > div:first-of-type:not(.viewport) {
+ align-self:end;
+}
+:global(.home-editorial) .viewport {grid-row:1;width:min(100%,420px);margin-bottom:0}
+:global(.home-editorial) .viewport .controls {margin:-17px 0 7px;position:relative}
+:global(.home-editorial) .inner > .raceCopy {
+ padding:16px 20px;background:var(--glass);border-radius:var(--radius);border:1px solid var(--glass-border);
+ box-shadow:var(--glass-specular);text-align:left;z-index:1;
+}
+:global(.home-editorial) .raceCopy h2 {font:700 clamp(1.4rem,2.45vw,2.65rem)/1.15 var(--font-display);margin:4px 0}
+:global(.home-editorial) .raceCopy time {margin:4px 0 8px}
+:global(.home-editorial) .raceCopy a {background:var(--glass-control);color:var(--ink);border-radius:999px}
+:global(.home-editorial) .timer {justify-content:flex-start;margin-bottom:10px}
+:global(.home-editorial) .timer b {font-size:1.5rem}
+@media(max-width:725px){
+ :global(.home-editorial) .viewport {width:min(74vw,290px)}
+ :global(.home-editorial) .inner > .raceCopy {padding:13px 16px}
+}

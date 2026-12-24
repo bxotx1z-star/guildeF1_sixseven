@@ -32,3 +32,10 @@
  .diagram { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:6px; border-radius:10px; aspect-ratio:auto; }
  .experience .diagram button,.diagram button { position:static; transform:none; min-width:44px; }
 }
+
+.viewer,.info {background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--glass-radius);box-shadow:var(--glass-specular)}
+.stage {background:radial-gradient(ellipse at 46% 52%,#36363e,#111114 72%);border-radius:18px}
+.experience button,.experience select,.directory summary {background:var(--glass-control);border-radius:999px;border-color:var(--glass-border)}
+.experience button[aria-pressed=true] {background:var(--glass-red);border-color:#ff7379}
+.experience .hotspot {background:transparent;border:0}
+.experience .hotspot[aria-pressed=true] {background:transparent}

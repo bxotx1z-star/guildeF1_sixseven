@@ -157,3 +157,8 @@
   .wheel-actions { font-size: 0.94rem; }
   .wheel-directory dl { grid-template-columns: minmax(0, 1fr); }
 }
+
+.wheel-page {background:radial-gradient(ellipse 65% 380px at 52% 40px,#26262e,transparent),var(--canvas)}
+.wheel-toolbar {justify-content:flex-start;padding-block:22px}
+.wheel-title {font:700 clamp(1.6rem,4vw,4.2rem)/1.14 var(--font-display);letter-spacing:-.035em}
+.wheel-title span {white-space:normal}

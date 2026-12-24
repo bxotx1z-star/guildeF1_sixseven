@@ -17,6 +17,10 @@ export function AnimationProvider({ children }: { children: React.ReactNode }) {
     media.addEventListener('change', sync);
     return () => media.removeEventListener('change', sync);
   }, []);
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-glass-motion', enabled);
+    return () => document.documentElement.removeAttribute('data-glass-motion');
+  }, [enabled]);
   function toggle() {
     setEnabled(!enabled);
     try { localStorage.setItem('f1-motion', enabled ? 'off' : 'on'); } catch {}

@@ -346,3 +346,17 @@
     flex: 1 0 42%;
   }
 }
+
+.main {padding-block:clamp(24px,5vw,62px) 48px}
+.main h1 {font-size:clamp(2.1rem,5.4vw,5.55rem);letter-spacing:-.055em}
+.panel,.profile,.next,.card,.event {
+ background:var(--glass);border-radius:var(--radius);border-color:var(--glass-border);box-shadow:var(--glass-specular)
+}
+.card,.profile {border-top:3px solid var(--team-high,var(--glass-border))}
+.next {border-left:3px solid var(--red)}
+.field input,.field select,.tabs button {border-radius:12px;background:var(--glass-control);border-color:var(--glass-border)}
+.tabs button {border-radius:999px}
+.tabs button[aria-selected=true] {background:var(--glass-red);border-color:#ff6c75}
+.scroll {border-radius:14px}
+.scroll table {background:#101012}
+.scroll thead th {background:#252529;color:var(--ink)}

@@ -1,4 +1,4 @@
-import { Navigation, Breadcrumbs } from './navigation';
+import { Navigation, Breadcrumbs, NavScroll } from './navigation';
 import { Dock } from './magicui/dock';
 import Link from 'next/link';
 
@@ -24,6 +24,7 @@ export function SiteHeader({ page, skipTo, skipLabel }: { page: 'roster' | 'basi
             F1 <span>Guide</span>
           </Link>
           <Navigation />
+          <NavScroll />
         </div>
       </header>
       <Breadcrumbs />

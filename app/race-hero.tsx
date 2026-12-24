@@ -10,7 +10,7 @@ import { formatRaceDate } from './_f1/home-data';
 import { ShimmerLink } from './magicui/shimmer-link';
 import styles from './race-hero.module.css';
 
-function Globe({ lat, lon }: { lat: number; lon: number }) {
+export function Globe({ lat, lon }: { lat: number; lon: number }) {
   const { enabled } = useContext(AnimationContext);
   const host = useRef<HTMLDivElement>(null);
   const zoom = useRef<(factor: number) => void>(() => {});
@@ -153,7 +153,7 @@ export function RaceHero({ calendar, latest, initialTime, snapshot }: {
   const units = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60];
   return <section className={styles.hero} aria-label="ข้อมูลสนาม">
     <SpotlightCard spotlightSize={390} intensity={0.12} className={`shell ${styles.inner}`}>
-      <div>
+      <div className={styles.raceCopy}>
         <strong>{next ? 'NEXT RACE' : snapshot ? 'สนามอ้างอิง' : latest ? 'สนามล่าสุดที่มีผล' : 'สนามในปฏิทิน'} · ROUND {race.round}</strong>
         <h2><ShinyText text={race.name} color="#c7c6d1" speed={2.4} delay={3} glow={0.18} /></h2>
         {venue && <p>{[venue.name, venue.city, venue.country].filter(Boolean).join(' · ')}</p>}

@@ -15,7 +15,7 @@ export async function selection(query: Query) {
   const year = readSeason(season, current);
   return { year: year === undefined ? current : year, round };
 }
-export function Heading({ title, path, year }: { title: string; path: string; year: number }) {
+export function Heading({ title, path, year, secondary = false }: { title: string; path: string; year: number; secondary?: boolean }) {
   const latest = Math.max(currentYear(), year || 0);
   const options: [string, string][] = Array.from({ length: latest - 1949 }, (_, i) => {
     const n = latest - i;
@@ -25,7 +25,7 @@ export function Heading({ title, path, year }: { title: string; path: string; ye
     <div className={s.heading}>
       <div>
         <small>F1 GUIDE / {year ?? '—'}</small>
-        <h1>{title}</h1>
+        {secondary ? <h2>{title}</h2> : <h1>{title}</h1>}
       </div>
       <Selector label="ฤดูกาล" value={path + '?season=' + year} options={options} />
     </div>

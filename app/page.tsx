@@ -62,22 +62,29 @@ async function HomeContent({ searchParams }: HomeProps) {
       <SiteHeader page="roster" skipTo="#drivers" skipLabel={skipLabel} />
 
       <RestoreAnchor />
-      <div className="shell intro">
-        <div><h1>F1 <span>Guide</span></h1>
-          <p>คู่มือฟอร์มูลาวันภาษาไทย ตั้งแต่กติกาบนกริดไปจนถึงเทคโนโลยีในรถแข่ง</p>
+      <section className="shell home-editorial" aria-label="F1 Guide">
+        <div className="intro">
+          <div><h1 lang="en">F1 <span>Guide</span></h1>
+            <p>คู่มือฟอร์มูลาวันภาษาไทย ตั้งแต่กติกาบนกริดไปจนถึงเทคโนโลยีในรถแข่ง</p>
+          </div>
+          <div className="actions">
+            <a className="hero-primary" href="/basics">เริ่มดู F1</a>
+            <a href={'/race-center?season='+season}>เปิด Race Center ↗</a>
+          </div>
         </div>
-        <div className="actions">
-          <a href="/basics">เริ่มดู F1</a><a href="/basics/steering-wheel">สำรวจพวงมาลัย W11 ↗</a>
-        </div>
-      </div>
+        {overview && <RaceHero calendar={overview.calendar ?? []} latest={race} initialTime={Date.now()} snapshot={snapshot} />}
+      </section>
+      <nav className="shell home-features" aria-label="ประสบการณ์แนะนำ">
+        <a className="home-feature" href="/technology/car"><span>20 ชิ้นส่วน · แนวคิดปี 2026</span><strong>F1 Car Explorer <span>↗</span></strong></a>
+        <a className="home-feature" href="/basics/steering-wheel"><span>25 ตัวควบคุม · ฤดูกาล 2020</span><strong>Mercedes W11 <span>↗</span></strong></a>
+        <a className="home-feature" href="/simulator"><span>กลยุทธ์ · สนาม · เทเลเมทรี</span><strong>Race Engineer <span>↗</span></strong></a>
+      </nav>
       <nav className="shell data-links" aria-label="ข้อมูลฤดูกาล">
-        <a href={'/race-center?season='+season}>ปฏิทินและผลแข่ง</a>
         <a href={'/standings?season='+season}>คะแนนชิงแชมป์</a>
         <a href={'/drivers?season='+season}>ค้นหานักขับ</a>
         <a href={'/teams?season='+season}>ข้อมูลทีม</a>
         <a href="/technology">เทคโนโลยี F1</a>
       </nav>
-      {overview && <RaceHero calendar={overview.calendar ?? []} latest={race} initialTime={Date.now()} snapshot={snapshot} />}
 
       {race && <a className="race-strip" href="#race-results">
         <span className="shell race-strip-inner">
